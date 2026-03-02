@@ -1,5 +1,5 @@
 import pytest
-from pv_device import PVDevice
+from PvDevice.pv_device import PVDevice
 
 
 def test_output_limited_by_sun():

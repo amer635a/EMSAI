@@ -1,5 +1,5 @@
 import pytest
-from storage_device import StorageDevice
+from StorageDevice.storage_device import StorageDevice
 
 
 def test_charge_increases_soc_one_hour():

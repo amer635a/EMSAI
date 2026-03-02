@@ -1,0 +1,815 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>EMSAI DDPG Controller Design</title>
+    <style>
+        * { margin: 0; padding: 0; box-sizing: border-box; }
+        body {
+            font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
+            background: #0f172a;
+            color: #e2e8f0;
+            padding: 32px;
+            line-height: 1.6;
+            max-width: 1100px;
+            margin: 0 auto;
+        }
+        h1 { font-size: 2rem; color: #f8fafc; margin-bottom: 8px; }
+        h2 { font-size: 1.4rem; color: #38bdf8; margin: 32px 0 12px; border-bottom: 1px solid #1e293b; padding-bottom: 6px; }
+        h3 { font-size: 1.1rem; color: #94a3b8; margin: 20px 0 8px; }
+        p { margin: 8px 0; color: #cbd5e1; }
+        strong { color: #f8fafc; }
+        code {
+            background: #1e293b;
+            color: #38bdf8;
+            padding: 2px 6px;
+            border-radius: 4px;
+            font-size: 0.9em;
+        }
+        pre {
+            background: #1e293b;
+            border: 1px solid #334155;
+            border-radius: 8px;
+            padding: 16px;
+            overflow-x: auto;
+            margin: 12px 0;
+            font-size: 0.85rem;
+            line-height: 1.5;
+            color: #e2e8f0;
+        }
+        pre code { background: none; padding: 0; color: #e2e8f0; }
+        hr { border: none; border-top: 1px solid #1e293b; margin: 28px 0; }
+        ul, ol { margin: 8px 0 8px 24px; }
+        li { margin: 4px 0; color: #cbd5e1; }
+
+        table {
+            width: 100%;
+            border-collapse: collapse;
+            margin: 12px 0;
+            font-size: 0.88rem;
+        }
+        th {
+            background: #1e293b;
+            color: #38bdf8;
+            padding: 10px 12px;
+            text-align: left;
+            font-weight: 600;
+            border-bottom: 2px solid #334155;
+        }
+        td {
+            padding: 8px 12px;
+            border-bottom: 1px solid #1e293b;
+            color: #cbd5e1;
+        }
+        tr:hover td { background: rgba(56, 189, 248, 0.04); }
+
+        .badge {
+            display: inline-block;
+            padding: 2px 8px;
+            border-radius: 4px;
+            font-size: 0.75rem;
+            font-weight: 700;
+            text-transform: uppercase;
+            letter-spacing: 0.05em;
+        }
+        .badge-primary { background: #1e40af; color: #93c5fd; }
+        .badge-secondary { background: #4a2574; color: #c4b5fd; }
+        .badge-tertiary { background: #164e3a; color: #6ee7b7; }
+
+        .reward-good { color: #4ade80; font-weight: 700; }
+        .reward-bad { color: #f87171; font-weight: 700; }
+        .reward-neutral { color: #94a3b8; font-weight: 700; }
+
+        .note {
+            background: #1e293b;
+            border-left: 3px solid #38bdf8;
+            padding: 12px 16px;
+            border-radius: 0 8px 8px 0;
+            margin: 12px 0;
+        }
+        .note-warn {
+            background: #1e293b;
+            border-left: 3px solid #f59e0b;
+            padding: 12px 16px;
+            border-radius: 0 8px 8px 0;
+            margin: 12px 0;
+        }
+
+        .goal-box {
+            background: linear-gradient(135deg, #1e293b, #0f172a);
+            border: 1px solid #334155;
+            border-radius: 10px;
+            padding: 20px 24px;
+            margin: 16px 0;
+        }
+        .goal-box p { font-size: 1.05rem; }
+
+        .nn-container {
+            display: flex;
+            gap: 40px;
+            margin: 20px 0;
+            flex-wrap: wrap;
+            justify-content: center;
+        }
+        .nn-card {
+            background: #1e293b;
+            border: 1px solid #334155;
+            border-radius: 12px;
+            padding: 24px;
+            flex: 1;
+            min-width: 420px;
+            max-width: 520px;
+        }
+        .nn-card h3 {
+            text-align: center;
+            margin: 0 0 16px;
+            font-size: 1.15rem;
+        }
+        .nn-svg { width: 100%; display: block; }
+
+        .arch-box {
+            background: #1e293b;
+            border: 1px solid #334155;
+            border-radius: 8px;
+            padding: 20px;
+            margin: 12px 0;
+            font-family: monospace;
+            font-size: 0.9rem;
+            white-space: pre;
+            line-height: 1.6;
+            text-align: left;
+            color: #e2e8f0;
+        }
+
+        .formula-box {
+            background: #0f172a;
+            border: 2px solid #334155;
+            border-radius: 10px;
+            padding: 20px 24px;
+            margin: 16px 0;
+            font-family: monospace;
+            font-size: 1rem;
+            line-height: 2;
+        }
+
+        .price-tag {
+            display: inline-block;
+            padding: 4px 12px;
+            border-radius: 6px;
+            font-weight: 700;
+            font-size: 0.9rem;
+            margin: 2px 4px;
+        }
+        .price-export { background: #065f46; color: #6ee7b7; }
+        .price-import { background: #7f1d1d; color: #fca5a5; }
+        .price-cycle { background: #78350f; color: #fde68a; }
+    </style>
+</head>
+<body>
+
+<h1>EMSAI DDPG Controller Design</h1>
+<p style="color:#64748b; font-size:0.9rem;">Battery-Only Economic Optimization + Export Limit &mdash; Updated March 2026</p>
+
+<div class="goal-box">
+    <h2 style="margin-top:0; border:none; padding:0;">Goal</h2>
+    <p>Train a <strong>DDPG</strong> (Deep Deterministic Policy Gradient) neural network to control
+       <strong>battery charge/discharge</strong> to <strong>maximize daily profit</strong>
+       while keeping <strong>grid export under the export limit</strong>.</p>
+    <p>The AI decides when to <strong>store cheap solar energy</strong> during the day
+       (also to keep export below the limit) and <strong>discharge to cover load</strong> at night,
+       minimizing expensive grid imports.</p>
+    <p style="margin-top:12px;">
+        <span class="price-tag price-export">Export: 0.48 &#8362;/kWh</span>
+        <span class="price-tag price-import">Import: 0.64 &#8362;/kWh</span>
+        <span class="price-tag price-cycle">Cycling: 0.05 &#8362;/kWh</span>
+    </p>
+</div>
+
+<hr>
+
+<h2>System Physics</h2>
+
+<table>
+    <tr><th>Parameter</th><th>Value</th></tr>
+    <tr><td>PV max</td><td>200 kW (curtailed for export compliance)</td></tr>
+    <tr><td>Battery capacity</td><td>500 kWh</td></tr>
+    <tr><td>SOC range</td><td>20% &ndash; 90% (350 kWh usable)</td></tr>
+    <tr><td>Max charge / discharge</td><td>20 kW</td></tr>
+    <tr><td>Timestep</td><td>900s (15 min = 0.25 hours)</td></tr>
+    <tr><td>Power balance</td><td><code>grid = PV_output &minus; Load &minus; Battery</code></td></tr>
+    <tr><td>Grid sign</td><td>+ export (sell to grid), &minus; import (buy from grid)</td></tr>
+    <tr><td>Battery sign</td><td>+ charge (absorb PV), &minus; discharge (supply load)</td></tr>
+    <tr><td>PV output</td><td><code>min(sun_kw, pv_limit, pv_max_kw)</code> &mdash; curtailed for export compliance</td></tr>
+    <tr><td>PV limit formula</td><td><code>export_limit + load + eff_charge</code></td></tr>
+</table>
+
+<div class="note">
+    <strong>Battery control + PV curtailment:</strong> The AI controls the battery. PV is curtailed by a rule-based safety layer
+    that limits PV output to <code>export_limit + load + eff_charge</code>, guaranteeing grid never exceeds the export limit.
+    Actual battery power is computed from SOC change, not the commanded value.
+</div>
+
+<hr>
+
+<h2>State Space (8 inputs)</h2>
+
+<table>
+    <tr><th>#</th><th>Input</th><th>Raw Range</th><th>Normalization</th><th>Normalized</th><th>Why</th></tr>
+    <tr><td>0</td><td>sun_kw</td><td>0 &ndash; 200 kW</td><td>/ 200</td><td>[0, 1]</td><td>Available solar power</td></tr>
+    <tr><td>1</td><td>load_kw</td><td>0 &ndash; 100 kW</td><td>/ 200</td><td>[0, 0.5]</td><td>House consumption</td></tr>
+    <tr><td>2</td><td>soc</td><td>20 &ndash; 90%</td><td>(soc&minus;20)/70</td><td>[0, 1]</td><td>Battery level</td></tr>
+    <tr><td>3</td><td>charge headroom</td><td>0 &ndash; 20 kW</td><td>/ 20</td><td>[0, 1]</td><td>Max kW battery can absorb now (SOC-aware)</td></tr>
+    <tr><td>4</td><td>discharge headroom</td><td>0 &ndash; 20 kW</td><td>/ 20</td><td>[0, 1]</td><td>Max kW battery can deliver now (SOC-aware)</td></tr>
+    <tr><td>5</td><td>sin(hour)</td><td>&minus;1 to +1</td><td>sin(2&pi; &times; hour/24)</td><td>[&minus;1, 1]</td><td>Time of day (cyclical)</td></tr>
+    <tr><td>6</td><td>cos(hour)</td><td>&minus;1 to +1</td><td>cos(2&pi; &times; hour/24)</td><td>[&minus;1, 1]</td><td>Time of day (cyclical)</td></tr>
+    <tr><td style="color:#f87171; font-weight:700">7</td><td style="color:#f87171; font-weight:700">export_limit</td><td>0 &ndash; 100 kW</td><td>/ 200</td><td>[0, 0.5]</td><td>The max allowed grid export</td></tr>
+</table>
+
+<div class="note">
+    <strong>Time encoding:</strong> sin/cos gives the agent a smooth, cyclical sense of time.
+    It learns that midday (high sun) is for charging and night (no sun) is for discharging.
+    <br><strong>SOC-aware headroom:</strong> Inputs 3&ndash;4 tell the agent how much the battery can <em>actually</em>
+    charge/discharge right now, considering both hardware limits (20 kW) and remaining capacity.
+</div>
+
+<hr>
+
+<h2>Action Space (1 continuous output)</h2>
+
+<table>
+    <tr><th>#</th><th>Output</th><th>Raw from Actor</th><th>Scaling</th><th>Real Range</th><th>Meaning</th></tr>
+    <tr>
+        <td>0</td><td><strong>Battery Command</strong></td><td>tanh &rarr; [&minus;1, +1]</td>
+        <td>x &times; 20</td><td>&minus;20 to +20 kW</td>
+        <td>Charge (+) or discharge (&minus;)</td>
+    </tr>
+</table>
+
+<div class="note">
+    <strong>Single output:</strong> The Actor outputs one number that controls the battery.
+    <code>+1.0 &rarr; +20 kW</code> (max charge) and <code>&minus;1.0 &rarr; &minus;20 kW</code> (max discharge).
+    The system clamps commands that exceed SOC limits (e.g., discharge at SOC=20% &rarr; 0).
+</div>
+
+<hr>
+
+<h2>Network Architecture (DDPG &mdash; Actor-Critic)</h2>
+
+<p>DDPG uses <strong>two networks</strong>. The <strong>Actor</strong> decides what to do.
+   The <strong>Critic</strong> evaluates how good that decision is. Each has a <strong>target copy</strong> (soft-updated) for stability.</p>
+
+<div class="nn-container">
+    <!-- ACTOR -->
+    <div class="nn-card">
+        <h3 style="color:#38bdf8">Actor Network <span style="font-size:0.75rem; color:#64748b">(the decision maker)</span></h3>
+        <svg class="nn-svg" viewBox="0 0 440 480" xmlns="http://www.w3.org/2000/svg">
+            <defs>
+                <marker id="arrowBlue" markerWidth="8" markerHeight="6" refX="8" refY="3" orient="auto">
+                    <polygon points="0 0, 8 3, 0 6" fill="#3b82f6"/>
+                </marker>
+            </defs>
+
+            <!-- Input layer -->
+            <text x="220" y="20" text-anchor="middle" fill="#94a3b8" font-size="12" font-family="monospace">STATE (8 inputs)</text>
+            <circle cx="70" cy="50" r="10" fill="#334155" stroke="#38bdf8" stroke-width="1.5"/>
+            <circle cx="110" cy="50" r="10" fill="#334155" stroke="#38bdf8" stroke-width="1.5"/>
+            <circle cx="150" cy="50" r="10" fill="#334155" stroke="#38bdf8" stroke-width="1.5"/>
+            <circle cx="190" cy="50" r="10" fill="#334155" stroke="#38bdf8" stroke-width="1.5"/>
+            <circle cx="230" cy="50" r="10" fill="#334155" stroke="#38bdf8" stroke-width="1.5"/>
+            <circle cx="280" cy="50" r="10" fill="#334155" stroke="#f59e0b" stroke-width="1.5"/>
+            <circle cx="320" cy="50" r="10" fill="#334155" stroke="#f59e0b" stroke-width="1.5"/>
+            <circle cx="370" cy="50" r="10" fill="#334155" stroke="#ef4444" stroke-width="1.5"/>
+
+            <text x="70" y="72" text-anchor="middle" fill="#64748b" font-size="7" font-family="monospace">sun</text>
+            <text x="110" y="72" text-anchor="middle" fill="#64748b" font-size="7" font-family="monospace">load</text>
+            <text x="150" y="72" text-anchor="middle" fill="#64748b" font-size="7" font-family="monospace">soc</text>
+            <text x="190" y="72" text-anchor="middle" fill="#64748b" font-size="7" font-family="monospace">chg_h</text>
+            <text x="230" y="72" text-anchor="middle" fill="#64748b" font-size="7" font-family="monospace">dis_h</text>
+            <text x="280" y="72" text-anchor="middle" fill="#f59e0b" font-size="7" font-family="monospace">sin(h)</text>
+            <text x="320" y="72" text-anchor="middle" fill="#f59e0b" font-size="7" font-family="monospace">cos(h)</text>
+            <text x="370" y="72" text-anchor="middle" fill="#ef4444" font-size="7" font-family="monospace">limit</text>
+
+            <!-- connections -->
+            <line x1="70" y1="60" x2="200" y2="100" stroke="#334155" stroke-width="0.5" opacity="0.5"/>
+            <line x1="150" y1="60" x2="200" y2="100" stroke="#334155" stroke-width="0.5" opacity="0.5"/>
+            <line x1="230" y1="60" x2="200" y2="100" stroke="#334155" stroke-width="0.5" opacity="0.5"/>
+            <line x1="330" y1="60" x2="200" y2="100" stroke="#334155" stroke-width="0.5" opacity="0.5"/>
+
+            <!-- Hidden layer 1 -->
+            <rect x="60" y="100" width="280" height="40" rx="8" fill="#1e40af" fill-opacity="0.3" stroke="#3b82f6" stroke-width="1.5"/>
+            <text x="200" y="124" text-anchor="middle" fill="#93c5fd" font-size="13" font-weight="600" font-family="sans-serif">Linear(8, 256) &rarr; ReLU</text>
+            <text x="365" y="124" text-anchor="start" fill="#475569" font-size="10" font-family="monospace">256</text>
+
+            <!-- Hidden layer 2 -->
+            <rect x="60" y="170" width="280" height="40" rx="8" fill="#1e40af" fill-opacity="0.3" stroke="#3b82f6" stroke-width="1.5"/>
+            <text x="200" y="194" text-anchor="middle" fill="#93c5fd" font-size="13" font-weight="600" font-family="sans-serif">Linear(256, 256) &rarr; ReLU</text>
+            <line x1="200" y1="140" x2="200" y2="170" stroke="#3b82f6" stroke-width="2" marker-end="url(#arrowBlue)"/>
+            <text x="365" y="194" text-anchor="start" fill="#475569" font-size="10" font-family="monospace">256</text>
+
+            <!-- Output layer -->
+            <rect x="110" y="240" width="180" height="40" rx="8" fill="#065f46" fill-opacity="0.4" stroke="#10b981" stroke-width="1.5"/>
+            <text x="200" y="264" text-anchor="middle" fill="#6ee7b7" font-size="13" font-weight="600" font-family="sans-serif">Linear(256, 1) &rarr; Tanh</text>
+            <line x1="200" y1="210" x2="200" y2="240" stroke="#3b82f6" stroke-width="2" marker-end="url(#arrowBlue)"/>
+
+            <!-- Battery output -->
+            <line x1="200" y1="280" x2="200" y2="320" stroke="#10b981" stroke-width="2"/>
+            <rect x="120" y="320" width="160" height="50" rx="10" fill="#0f172a" stroke="#8b5cf6" stroke-width="2"/>
+            <text x="200" y="340" text-anchor="middle" fill="#8b5cf6" font-size="12" font-weight="700" font-family="sans-serif">Battery Cmd</text>
+            <text x="200" y="358" text-anchor="middle" fill="#94a3b8" font-size="10" font-family="monospace">&minus;20 to +20 kW</text>
+
+            <!-- Scaling -->
+            <text x="200" y="395" text-anchor="middle" fill="#64748b" font-size="9" font-family="monospace">tanh &times; 20</text>
+
+            <!-- Example -->
+            <rect x="120" y="410" width="160" height="32" rx="6" fill="#8b5cf6" fill-opacity="0.1" stroke="#8b5cf6" stroke-width="1" stroke-dasharray="4,3"/>
+            <text x="200" y="431" text-anchor="middle" fill="#8b5cf6" font-size="12" font-weight="700" font-family="monospace">= +18.4 kW (charge)</text>
+
+            <!-- Label -->
+            <text x="220" y="460" text-anchor="middle" fill="#38bdf8" font-size="11" font-weight="600" font-family="monospace">
+                ~66K parameters
+            </text>
+        </svg>
+    </div>
+
+    <!-- CRITIC -->
+    <div class="nn-card">
+        <h3 style="color:#c4b5fd">Critic Network <span style="font-size:0.75rem; color:#64748b">(the evaluator)</span></h3>
+        <svg class="nn-svg" viewBox="0 0 440 480" xmlns="http://www.w3.org/2000/svg">
+            <defs>
+                <marker id="arrowPurple" markerWidth="8" markerHeight="6" refX="8" refY="3" orient="auto">
+                    <polygon points="0 0, 8 3, 0 6" fill="#8b5cf6"/>
+                </marker>
+                <marker id="arrowRed" markerWidth="8" markerHeight="6" refX="8" refY="3" orient="auto">
+                    <polygon points="0 0, 8 3, 0 6" fill="#ef4444"/>
+                </marker>
+            </defs>
+
+            <!-- Two input groups -->
+            <text x="140" y="20" text-anchor="middle" fill="#94a3b8" font-size="12" font-family="monospace">STATE (8)</text>
+            <text x="340" y="20" text-anchor="middle" fill="#94a3b8" font-size="12" font-family="monospace">ACTION (1)</text>
+
+            <!-- State inputs -->
+            <circle cx="50" cy="50" r="8" fill="#334155" stroke="#38bdf8" stroke-width="1.5"/>
+            <circle cx="75" cy="50" r="8" fill="#334155" stroke="#38bdf8" stroke-width="1.5"/>
+            <circle cx="100" cy="50" r="8" fill="#334155" stroke="#38bdf8" stroke-width="1.5"/>
+            <circle cx="125" cy="50" r="8" fill="#334155" stroke="#38bdf8" stroke-width="1.5"/>
+            <circle cx="150" cy="50" r="8" fill="#334155" stroke="#38bdf8" stroke-width="1.5"/>
+            <circle cx="175" cy="50" r="8" fill="#334155" stroke="#f59e0b" stroke-width="1.5"/>
+            <circle cx="200" cy="50" r="8" fill="#334155" stroke="#f59e0b" stroke-width="1.5"/>
+            <circle cx="225" cy="50" r="8" fill="#334155" stroke="#ef4444" stroke-width="1.5"/>
+
+            <!-- Action input -->
+            <circle cx="340" cy="50" r="12" fill="#334155" stroke="#8b5cf6" stroke-width="2"/>
+            <text x="340" y="54" text-anchor="middle" fill="#8b5cf6" font-size="7" font-family="monospace">bat</text>
+
+            <!-- Concat arrow -->
+            <text x="260" y="90" text-anchor="middle" fill="#64748b" font-size="10" font-family="monospace">concat &rarr; 9</text>
+            <line x1="135" y1="60" x2="220" y2="100" stroke="#334155" stroke-width="1" opacity="0.5"/>
+            <line x1="340" y1="62" x2="220" y2="100" stroke="#334155" stroke-width="1" opacity="0.5"/>
+
+            <!-- Hidden layer 1 -->
+            <rect x="60" y="100" width="320" height="40" rx="8" fill="#4a2574" fill-opacity="0.3" stroke="#8b5cf6" stroke-width="1.5"/>
+            <text x="220" y="124" text-anchor="middle" fill="#c4b5fd" font-size="13" font-weight="600" font-family="sans-serif">Linear(9, 256) &rarr; ReLU</text>
+            <text x="400" y="124" text-anchor="start" fill="#475569" font-size="10" font-family="monospace">256</text>
+
+            <!-- Hidden layer 2 -->
+            <rect x="60" y="170" width="320" height="40" rx="8" fill="#4a2574" fill-opacity="0.3" stroke="#8b5cf6" stroke-width="1.5"/>
+            <text x="220" y="194" text-anchor="middle" fill="#c4b5fd" font-size="13" font-weight="600" font-family="sans-serif">Linear(256, 256) &rarr; ReLU</text>
+            <line x1="220" y1="140" x2="220" y2="170" stroke="#8b5cf6" stroke-width="2" marker-end="url(#arrowPurple)"/>
+            <text x="400" y="194" text-anchor="start" fill="#475569" font-size="10" font-family="monospace">256</text>
+
+            <!-- Output -->
+            <rect x="130" y="240" width="180" height="40" rx="8" fill="#7f1d1d" fill-opacity="0.3" stroke="#ef4444" stroke-width="1.5"/>
+            <text x="220" y="264" text-anchor="middle" fill="#fca5a5" font-size="13" font-weight="600" font-family="sans-serif">Linear(256, 1)</text>
+            <line x1="220" y1="210" x2="220" y2="240" stroke="#8b5cf6" stroke-width="2" marker-end="url(#arrowPurple)"/>
+
+            <!-- Q value output -->
+            <line x1="220" y1="280" x2="220" y2="320" stroke="#ef4444" stroke-width="2" marker-end="url(#arrowRed)"/>
+            <rect x="120" y="320" width="200" height="55" rx="12" fill="#0f172a" stroke="#ef4444" stroke-width="2"/>
+            <text x="220" y="343" text-anchor="middle" fill="#ef4444" font-size="14" font-weight="700" font-family="sans-serif">Q-value</text>
+            <text x="220" y="363" text-anchor="middle" fill="#94a3b8" font-size="10" font-family="monospace">expected future profit</text>
+
+            <!-- Example -->
+            <rect x="140" y="400" width="160" height="32" rx="6" fill="#ef4444" fill-opacity="0.1" stroke="#ef4444" stroke-width="1" stroke-dasharray="4,3"/>
+            <text x="220" y="421" text-anchor="middle" fill="#ef4444" font-size="12" font-weight="700" font-family="monospace">= 3.82</text>
+
+            <!-- Label -->
+            <text x="220" y="460" text-anchor="middle" fill="#c4b5fd" font-size="11" font-weight="600" font-family="monospace">
+                ~67K parameters
+            </text>
+        </svg>
+    </div>
+</div>
+
+<!-- How they work together -->
+<h3>How Actor &amp; Critic work together</h3>
+<div class="arch-box" style="font-size:0.82rem;">
+<span style="color:#38bdf8">TRAINING:</span>
+  1. Actor sees state &rarr; outputs battery command [-20, +20] kW
+  2. System executes &rarr; gets reward (marginal profit) + next_state
+  3. Store (state, action, reward, next_state) in replay buffer
+  4. Sample batch from buffer:
+     <span style="color:#c4b5fd">&bull; Critic</span> learns: "predict future profit from (state, action)"
+     <span style="color:#38bdf8">&bull; Actor</span>  learns: "choose actions that Critic rates highest"
+  5. Soft-update target networks (&tau; = 0.005)
+
+<span style="color:#10b981">INFERENCE (dashboard):</span>
+  Only the Actor is used. State in &rarr; 1 battery command out. Done.
+  Critic is not needed at runtime.
+</div>
+
+<div class="note">
+    <strong>4 networks total:</strong> Actor + Actor_target + Critic + Critic_target.
+    Target networks are slow-moving copies for training stability.
+    Only <strong>Actor</strong> is used at inference time.
+</div>
+
+<hr>
+
+<h2>Reward Function &mdash; Marginal Economic + Export Limit</h2>
+
+<div class="goal-box">
+    <p><strong>Four components:</strong> Every reward component measures the battery's contribution
+       vs doing nothing (battery=0). The agent is never punished for situations it can't physically change.</p>
+    <p>(1) Economic: battery's marginal profit contribution,
+       (2) Export bonus: reward for reducing export violations,
+       (3) Export penalty: strong penalty for AVOIDABLE violations (5.0/kW),
+       (4) Cycling cost: battery degradation.</p>
+</div>
+
+<div class="formula-box">
+    <span style="color:#38bdf8">baseline_grid</span> = pv_kw &minus; load_kw <span style="color:#64748b">&nbsp;&nbsp;// grid without battery</span>
+    <br>
+    <span style="color:#38bdf8">actual_grid</span> = pv_kw &minus; load_kw &minus; battery_kw <span style="color:#64748b">&nbsp;&nbsp;// grid with battery</span>
+    <br><br>
+    <span style="color:#f59e0b">money(grid)</span> = {
+    <br>&nbsp;&nbsp;grid &ge; 0: &nbsp;<span style="color:#4ade80">+grid &times; 0.48 &times; 0.25</span> <span style="color:#64748b">&nbsp;&nbsp;// export revenue</span>
+    <br>&nbsp;&nbsp;grid &lt; 0: &nbsp;<span style="color:#f87171">&nbsp;grid &times; 0.64 &times; 0.25</span> <span style="color:#64748b">&nbsp;&nbsp;// import cost (negative)</span>
+    <br>}
+    <br><br>
+    <span style="color:#10b981; font-weight:700">marginal</span> &nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;= money(actual_grid) &minus; money(baseline_grid)
+    <br>
+    <span style="color:#fde68a; font-weight:700">cycling</span> &nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;= &minus;|battery_kw| &times; 0.05 &times; 0.25
+    <br><br>
+    <span style="color:#64748b">// Marginal export compliance (rewards what battery CAN control)</span>
+    <br>
+    <span style="color:#38bdf8">baseline_viol</span> &nbsp;&nbsp;&nbsp;= max(0, baseline_grid &minus; export_limit)
+    <br>
+    <span style="color:#38bdf8">actual_viol</span> &nbsp;&nbsp;&nbsp;&nbsp;&nbsp;= max(0, actual_grid &minus; export_limit)
+    <br>
+    <span style="color:#4ade80; font-weight:700">export_bonus</span> &nbsp;&nbsp;&nbsp;&nbsp;= 0.5 &times; (baseline_viol &minus; actual_viol)
+    <br><br>
+    <span style="color:#64748b">// Penalty for AVOIDABLE violations only (not physics!)</span>
+    <br>
+    <span style="color:#38bdf8">min_possible_viol</span> = max(0, baseline_grid &minus; export_limit &minus; 20) <span style="color:#64748b">&nbsp;&nbsp;// 20kW max charge</span>
+    <br>
+    <span style="color:#38bdf8">avoidable_viol</span> &nbsp;= max(0, actual_viol &minus; min_possible_viol)
+    <br>
+    <span style="color:#f87171; font-weight:700">export_penalty</span> &nbsp;= &minus;5.0 &times; avoidable_viol
+    <br><br>
+    <span style="color:#f8fafc; font-weight:700; font-size:1.1rem">reward = marginal + cycling + export_bonus + export_penalty</span>
+</div>
+
+<h3>Component Breakdown</h3>
+<table>
+    <tr><th>Component</th><th>Formula</th><th>Range</th><th>Purpose</th></tr>
+    <tr>
+        <td><strong>Marginal profit</strong></td>
+        <td>money(actual) &minus; money(baseline)</td>
+        <td>Unbounded</td>
+        <td><span class="badge badge-primary">PRIMARY</span> Battery's economic value vs idle</td>
+    </tr>
+    <tr>
+        <td><strong>Export bonus</strong></td>
+        <td>0.5 &times; (baseline_viol &minus; actual_viol)</td>
+        <td>Unbounded</td>
+        <td><span class="badge badge-primary">PRIMARY</span> Marginal reward for reducing violations</td>
+    </tr>
+    <tr>
+        <td><strong>Export penalty</strong></td>
+        <td>&minus;5.0 &times; avoidable_viol</td>
+        <td>&minus;100 to 0</td>
+        <td><span class="badge badge-primary">CRITICAL</span> Strong penalty for avoidable violations</td>
+    </tr>
+    <tr>
+        <td><strong>Cycling cost</strong></td>
+        <td>&minus;|battery| &times; 0.05 &times; 0.25</td>
+        <td>&minus;0.25 to 0</td>
+        <td><span class="badge badge-secondary">Health</span> Penalize battery degradation</td>
+    </tr>
+    <tr>
+        <td><strong>Infeasible penalty</strong><br><span style="font-size:0.75rem; color:#64748b">(training only)</span></td>
+        <td>&minus;1.0 &times; wasted/20<br>if |cmd &minus; actual| &gt; 1</td>
+        <td>&minus;1.0 to 0</td>
+        <td><span class="badge badge-tertiary">Learning</span> Teach agent SOC limits</td>
+    </tr>
+</table>
+
+<div class="note-warn">
+    <strong>Avoidable violation penalty:</strong> The penalty only applies to violations the battery COULD have prevented.
+    <br><code>min_possible_viol = max(0, surplus &minus; limit &minus; 20)</code> — what remains even with max charge.
+    <br><code>avoidable_viol = max(0, actual_viol &minus; min_possible_viol)</code> — what the agent chose NOT to fix.
+    <br>If PV=180, load=20, limit=10: surplus=160, min_possible_viol=130. Agent charges 20kW &rarr; avoidable=0, no penalty!
+    <br>Agent idles &rarr; avoidable=20, penalty=&minus;100. Strong incentive to charge at max.
+</div>
+
+<div class="note">
+    <strong>Why marginal?</strong> Without the baseline subtraction, the reward is dominated by PV/load variance
+    (a sunny day gives +9 shekel even if the battery does nothing). The marginal approach isolates only the
+    battery's contribution, making training 10x more stable.
+</div>
+
+<hr>
+
+<h2>Reward Scenario Table</h2>
+
+<p>All values per 15-minute timestep (0.25 hours). Export limit = <strong>50 kW</strong>. Battery: + charge, &minus; discharge. Grid: + export, &minus; import.
+<br>Export bonus = 0.5 &times; (baseline_viol &minus; actual_viol). Penalty = &minus;5.0 &times; avoidable_viol.</p>
+
+<table>
+    <tr>
+        <th>#</th><th>Scenario</th><th>Sun</th><th>Load</th><th>Batt</th><th>Grid</th>
+        <th>Limit</th><th>Marginal</th><th>Bonus</th><th>Penalty</th><th>Cycling</th><th>Total</th>
+    </tr>
+    <tr>
+        <td>1</td>
+        <td><strong>Idle, within limit</strong></td>
+        <td>60</td><td>25</td><td>0</td><td>+35</td>
+        <td>50</td>
+        <td class="reward-neutral">0.000</td>
+        <td class="reward-neutral">0.000</td>
+        <td class="reward-neutral">0.000</td>
+        <td>0.000</td>
+        <td class="reward-neutral">0.000</td>
+    </tr>
+    <tr>
+        <td style="color:#f87171; font-weight:700">2</td>
+        <td><strong>Idle, over limit (avoidable!)</strong></td>
+        <td>100</td><td>25</td><td>0</td><td style="color:#f87171; font-weight:700">+75</td>
+        <td>50</td>
+        <td class="reward-neutral">0.000</td>
+        <td class="reward-neutral">0.000</td>
+        <td class="reward-bad">&minus;100.0</td>
+        <td>0.000</td>
+        <td class="reward-bad">&minus;100.0</td>
+    </tr>
+    <tr>
+        <td style="color:#4ade80; font-weight:700">3</td>
+        <td><strong>Charge reduces violation</strong></td>
+        <td>100</td><td>25</td><td>+20</td><td style="color:#f87171; font-weight:700">+55</td>
+        <td>50</td>
+        <td class="reward-bad">&minus;2.400</td>
+        <td class="reward-good">+7.500</td>
+        <td class="reward-neutral">0.000</td>
+        <td>&minus;0.250</td>
+        <td class="reward-good">+4.850</td>
+    </tr>
+    <tr>
+        <td style="color:#4ade80; font-weight:700">4</td>
+        <td><strong>Charge eliminates violation</strong></td>
+        <td>80</td><td>25</td><td>+20</td><td style="color:#4ade80; font-weight:700">+35</td>
+        <td>50</td>
+        <td class="reward-bad">&minus;2.400</td>
+        <td class="reward-good">+2.500</td>
+        <td class="reward-neutral">0.000</td>
+        <td>&minus;0.250</td>
+        <td class="reward-bad">&minus;0.150</td>
+    </tr>
+    <tr>
+        <td>5</td>
+        <td><strong>Charge, no violation to begin with</strong></td>
+        <td>60</td><td>25</td><td>+10</td><td>+25</td>
+        <td>50</td>
+        <td class="reward-bad">&minus;1.200</td>
+        <td class="reward-neutral">0.000</td>
+        <td class="reward-neutral">0.000</td>
+        <td>&minus;0.125</td>
+        <td class="reward-bad">&minus;1.325</td>
+    </tr>
+    <tr>
+        <td>6</td>
+        <td><strong>Night: discharge covers load</strong></td>
+        <td>0</td><td>25</td><td>&minus;20</td><td>&minus;5</td>
+        <td>50</td>
+        <td class="reward-good">+3.200</td>
+        <td class="reward-neutral">0.000</td>
+        <td class="reward-neutral">0.000</td>
+        <td>&minus;0.250</td>
+        <td class="reward-good">+2.950</td>
+    </tr>
+    <tr>
+        <td>7</td>
+        <td><strong>Night: charge from grid (bad!)</strong></td>
+        <td>0</td><td>25</td><td>+10</td><td>&minus;35</td>
+        <td>50</td>
+        <td class="reward-bad">&minus;1.600</td>
+        <td class="reward-neutral">0.000</td>
+        <td class="reward-neutral">0.000</td>
+        <td>&minus;0.125</td>
+        <td class="reward-bad">&minus;1.725</td>
+    </tr>
+    <tr>
+        <td style="color:#f87171; font-weight:700">8</td>
+        <td><strong>Day: discharge worsens violation!</strong></td>
+        <td>100</td><td>25</td><td>&minus;20</td><td style="color:#f87171; font-weight:700">+95</td>
+        <td>50</td>
+        <td class="reward-good">+2.400</td>
+        <td class="reward-bad">&minus;10.000</td>
+        <td class="reward-bad">&minus;175.0</td>
+        <td>&minus;0.250</td>
+        <td class="reward-bad">&minus;182.85</td>
+    </tr>
+    <tr>
+        <td>9</td>
+        <td><strong>SOC=20%, try discharge (clamped)</strong></td>
+        <td>0</td><td>25</td><td>0*</td><td>&minus;25</td>
+        <td>50</td>
+        <td class="reward-neutral">0.000</td>
+        <td class="reward-neutral">0.000</td>
+        <td class="reward-neutral">0.000</td>
+        <td>0.000</td>
+        <td class="reward-bad">&minus;1.000**</td>
+    </tr>
+</table>
+
+<p style="font-size:0.82rem; color:#64748b;">
+    * System clamps to 0 because SOC is at minimum.
+    ** Infeasible penalty: agent commanded &minus;20 but actual was 0, so wasted=20 &rarr; penalty &minus;1.0
+    <br><br>
+    <strong>Scenario 2:</strong> Idle over limit &mdash; surplus=75, limit=50, min_possible_viol=max(0,75&minus;50&minus;20)=5, avoidable=25&minus;5=20 &rarr; penalty=&minus;100. <span style="color:#f87171; font-weight:700">Agent MUST charge!</span>
+    <br><strong>Scenario 3:</strong> Charged 20kW (max), only 5kW over, but min_possible_viol=5, so avoidable=0. <span style="color:#4ade80; font-weight:700">No penalty &mdash; did its best.</span>
+    <br><strong>Scenario 4:</strong> Charged 20kW, violation eliminated. Bonus +2.5, no penalty.
+    <br><strong>Scenario 8:</strong> Discharged during surplus! Grid=95, avoidable_viol=95&minus;50&minus;min_possible=35. <span style="color:#f87171; font-weight:700">Massive penalty.</span>
+</p>
+
+<div class="note-warn">
+    <strong>Full charge-discharge cycle economics:</strong><br>
+    &bull; <strong>Charge during day + violation</strong> (scenario 3): earns +4.85 per step (export reward outweighs lost revenue)<br>
+    &bull; <strong>Discharge at night</strong> (scenario 6): earns +2.95 per step (saved import cost &minus; cycling)<br>
+    &bull; The agent learns via <code>&gamma;=0.999</code> to see charging as an investment that pays off at night<br>
+    &bull; <strong>Key insight:</strong> charging during export violation is immediately rewarded (+7.5 export reward)
+</div>
+
+<h3>Key behaviors the reward teaches</h3>
+<table>
+    <tr><th>Behavior</th><th>Incentive</th></tr>
+    <tr><td style="color:#4ade80; font-weight:700">Charge at MAX when export exceeds limit</td><td>Bonus: +0.5/kW reduced. Penalty: &minus;5.0/kW of avoidable violation. Combined = massive incentive to charge!</td></tr>
+    <tr><td>Charge battery during daytime surplus</td><td>Immediate cost, but future night discharge earns more (&gamma;=0.999)</td></tr>
+    <tr><td>Discharge at night to cover load</td><td>Strong positive reward: reduces expensive grid imports</td></tr>
+    <tr><td>Don't charge from grid at night</td><td>Negative reward: increases import cost</td></tr>
+    <tr><td style="color:#f87171; font-weight:700">Never discharge when near export limit</td><td>Discharging during surplus worsens violation &rarr; bonus &minus;0.5/kW + penalty &minus;5.0/kW</td></tr>
+    <tr><td>Stay idle when margins are tiny</td><td>Zero reward &mdash; better than cycling with no benefit</td></tr>
+    <tr><td>Charge max even when violation is unavoidable</td><td>No penalty for unavoidable portion, but penalty for not charging as much as possible</td></tr>
+    <tr><td>Respect SOC limits</td><td>Infeasible penalty teaches agent physical constraints</td></tr>
+</table>
+
+<hr>
+
+<h2>Training Plan</h2>
+
+<h3>Overview</h3>
+<div class="goal-box">
+    <p>Offline training. Generate synthetic 24-hour sun/load profiles,
+       run the DDPG agent through them, and learn from reward.</p>
+    <p><strong>Script:</strong> <code>train_ddpg.py</code> &mdash; <code>python train_ddpg.py</code></p>
+</div>
+
+<h3>Hyperparameters</h3>
+<table>
+    <tr><th>Parameter</th><th>Value</th><th>Why</th></tr>
+    <tr><td>Episodes</td><td>5,000</td><td>~480K steps</td></tr>
+    <tr><td>Steps/episode</td><td>96</td><td>24h &times; 4 steps/hour</td></tr>
+    <tr><td>Actor LR</td><td>3e-4 (Adam)</td><td>Slower for policy stability</td></tr>
+    <tr><td>Critic LR</td><td>1e-3 (Adam)</td><td>Faster to track value changes</td></tr>
+    <tr><td>Gamma</td><td>0.999</td><td>Near-undiscounted: agent plans across full day/night</td></tr>
+    <tr><td>Tau</td><td>0.005</td><td>Soft update rate for targets</td></tr>
+    <tr><td>Batch size</td><td>256</td><td>Stable gradients</td></tr>
+    <tr><td>Replay buffer</td><td>300,000</td><td>~62% of total steps</td></tr>
+    <tr><td>Learn after</td><td>1,000 steps</td><td>Fill buffer first</td></tr>
+    <tr><td>Noise start</td><td>0.3 (Gaussian)</td><td>Exploration noise on action</td></tr>
+    <tr><td>Noise end</td><td>0.05</td><td>Small residual exploration</td></tr>
+    <tr><td>Noise decay</td><td>0.99997/step</td><td>Gradual shift to exploitation</td></tr>
+    <tr><td>Gradient clipping</td><td>max_norm = 10</td><td>Prevent explosions</td></tr>
+</table>
+
+<h3>Exploration: Gaussian Noise</h3>
+<pre><code># During training, add noise to Actor's output
+raw_action = actor(state)                    # tanh output [-1, +1]
+noise = N(0, noise_scale)                    # Gaussian noise
+action = clip(raw_action + noise, -1, +1)
+battery_cmd = action * 20                    # scale to [-20, +20] kW
+
+# noise_scale decays: 0.3 &rarr; 0.05 over training
+# At inference: no noise, pure Actor output</code></pre>
+
+<h3>Training Loop</h3>
+<div class="arch-box" style="font-size:0.82rem;">for episode in 1..5000:
+    randomize(sun_peak, load_base, soc_init, <span style="color:#f87171">export_limit</span>)
+    reset system
+
+    for step in 0..95:
+        hour = step &times; 0.25
+        state  = build_state(sun, load, soc, storage, hour, <span style="color:#f87171">limit</span>)  <span style="color:#38bdf8"># 8 inputs</span>
+        action = actor(state) + noise           <span style="color:#38bdf8"># 1 continuous [-1,+1]</span>
+        batt_cmd = action &times; 20                 <span style="color:#38bdf8"># scale to kW</span>
+
+        pv_lim = export_limit + load + eff_charge  <span style="color:#38bdf8"># PV curtailment</span>
+        system.pv.set_limit(min(200, pv_lim))
+        system.storage.set_power(batt_cmd)
+        grid = system.step(dt=900)              <span style="color:#38bdf8"># power balance</span>
+        actual_battery = pv - load - grid
+
+        reward = compute_reward(grid, actual_battery, pv, load, <span style="color:#f87171">limit</span>)
+        <span style="color:#f59e0b">if |batt_cmd - actual_battery| > 1:</span>
+            <span style="color:#f59e0b">reward -= 1.0 &times; wasted / 20  # infeasible penalty</span>
+
+        replay_buffer.push(state, action, reward, next_state)
+
+        if total_steps > 1000:
+            batch = sample(256)
+            update Critic: minimize (Q - target)&sup2;
+            update Actor:  maximize Q(s, actor(s))
+            soft-update targets (&tau; = 0.005)
+
+        noise_scale &times;= 0.99997
+
+    if episode % 50 == 0:
+        evaluate 20 days (no noise, random limits)
+        if best &rarr; save model/ems_ddpg_best.pth</div>
+
+<hr>
+
+<h2>Training Results (500 kWh battery + PV curtailment)</h2>
+
+<table>
+    <tr><th>Metric</th><th>Value</th></tr>
+    <tr><td>Best eval reward</td><td><strong>+266.6 /day</strong> (at episode 650)</td></tr>
+    <tr><td>Export limit range</td><td>Randomized 10&ndash;70 kW per episode</td></tr>
+    <tr><td>Training episodes</td><td>5,000</td></tr>
+    <tr><td>Battery capacity</td><td>500 kWh (350 kWh usable), 20 kW max charge/discharge</td></tr>
+    <tr><td>SOC change per step</td><td>~1% (was 5% with 100 kWh)</td></tr>
+    <tr><td>Eval violations</td><td>3&ndash;5/day (PV curtailment handles remaining violations)</td></tr>
+</table>
+
+<div class="note">
+    <strong>Why positive reward:</strong> With 500 kWh battery, the agent rarely fills to SOC=90% during a single day,
+    so it can always absorb surplus to keep grid under the export limit. PV curtailment catches edge cases.
+    The large battery also provides more capacity for night-time discharge, reducing expensive imports.
+</div>
+
+<div class="note">
+    <strong>Large battery advantage:</strong> With 500 kWh capacity (350 kWh usable), the battery can absorb ~17.5 hours
+    of charging at 20 kW before reaching SOC=90%. This means the battery almost never fills during a single day,
+    so the AI can always charge to keep grid under the export limit. PV curtailment handles remaining edge cases.
+</div>
+
+<h3>Verified scenarios (best model, 500 kWh battery)</h3>
+<table>
+    <tr><th>Scenario</th><th>Battery</th><th>Grid (AI)</th><th>Grid (after PV curtail)</th></tr>
+    <tr><td>PV=100, Load=25, SOC=50%, Limit=50</td><td style="color:#4ade80; font-weight:700">+20.0 kW (max charge)</td><td>+55.0 kW</td><td style="color:#4ade80; font-weight:700">&le;50 kW (PV curtailed)</td></tr>
+    <tr><td>PV=60, Load=25, SOC=50%, Limit=50</td><td>&minus;10.0 kW (smart export)</td><td>+45.0 kW</td><td style="color:#4ade80">OK (under limit)</td></tr>
+    <tr><td>PV=0, Load=30, SOC=50%, Limit=50</td><td style="color:#4ade80">&minus;20.0 kW (max discharge)</td><td>&minus;10.0 kW</td><td style="color:#4ade80">OK (import)</td></tr>
+    <tr><td>PV=150, Load=20, SOC=50%, Limit=50</td><td style="color:#4ade80">+20.0 kW (max charge)</td><td>+110.0 kW</td><td style="color:#4ade80">&le;50 kW (PV curtailed)</td></tr>
+    <tr><td>PV=80, Load=25, SOC=85%, Limit=50</td><td>+18.5 kW (SOC-limited)</td><td>+36.5 kW</td><td style="color:#4ade80">OK (under limit)</td></tr>
+    <tr><td>PV=0, Load=30, SOC=25%, Limit=50</td><td>&minus;7.0 kW (conservative)</td><td>&minus;23.0 kW</td><td style="color:#4ade80">OK (import)</td></tr>
+</table>
+
+<div class="note">
+    <strong>Two layers of protection:</strong> (1) AI optimizes battery for profit + export compliance,
+    (2) PV curtailment guarantees grid &le; export_limit regardless of AI decisions.
+    With 500 kWh battery, SOC barely changes (~1%/step), so the battery almost never fills during a single day.
+</div>
+
+<hr>
+
+<h2>File Structure</h2>
+
+<pre><code>EMSAI/
+  AIController/
+    design.html         &larr; This file
+    ddpg_agent.py       &larr; Actor, Critic, ReplayMemory, DDPGAgent, scale_action
+    reward.py           &larr; compute_reward() (marginal economic)
+    state.py            &larr; build_state() with time-of-day encoding
+  model/
+    ems_ddpg_best.pth   &larr; Best evaluation checkpoint
+    ems_ddpg.pth        &larr; Latest checkpoint
+  train_ddpg.py         &larr; Offline DDPG training
+  dashboard.py          &larr; Flask dashboard with AI toggle + day sim</code></pre>
+
+<hr>
+
+<h2>Dashboard Integration</h2>
+
+<ol>
+    <li><strong>AI ON/OFF</strong> toggle button</li>
+    <li><strong>Export Limit</strong> setting (default 50 kW) via <code>/api/set_export_limit</code></li>
+    <li>When AI is on, Actor outputs battery command each step (export limit in state)</li>
+    <li>Dashboard shows: battery command, reward, cumulative profit, export limit in real-time</li>
+    <li><strong>Run Day</strong> button simulates full 24h with realistic sun/load profiles</li>
+    <li>Profit tracked in shekels: export &times; 0.48, import &times; 0.64</li>
+    <li>Grid export shown with export limit as dashed red line on chart</li>
+</ol>
+
+</body>
+</html>

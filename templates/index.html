@@ -1,0 +1,1545 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>EMSAI Dashboard</title>
+    <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.4/dist/chart.umd.min.js"></script>
+    <style>
+        * { margin: 0; padding: 0; box-sizing: border-box; }
+        body {
+            font-family: 'Inter', -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
+            background: #0a0e1a;
+            color: #e2e8f0;
+            padding: 20px 24px;
+            max-width: 1440px;
+            margin: 0 auto;
+        }
+
+        /* --- Header --- */
+        header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 20px;
+            padding-bottom: 16px;
+            border-bottom: 1px solid #1e293b;
+        }
+        .logo-area { display: flex; align-items: center; gap: 10px; }
+        .logo-icon {
+            width: 36px; height: 36px;
+            background: linear-gradient(135deg, #3b82f6, #10b981);
+            border-radius: 10px;
+            display: flex; align-items: center; justify-content: center;
+            font-size: 1.1rem; font-weight: 800; color: #fff;
+        }
+        h1 { font-size: 1.3rem; color: #f8fafc; letter-spacing: -0.03em; font-weight: 700; }
+        h1 span { color: #64748b; font-weight: 400; font-size: 0.85rem; margin-left: 6px; }
+        .header-right { display: flex; align-items: center; gap: 12px; }
+
+        /* --- Buttons --- */
+        .btn {
+            padding: 9px 22px;
+            border: none;
+            border-radius: 8px;
+            cursor: pointer;
+            font-size: 0.85rem;
+            font-weight: 600;
+            transition: all 0.15s ease;
+            letter-spacing: 0.01em;
+        }
+        .btn:hover { transform: translateY(-1px); box-shadow: 0 4px 12px rgba(0,0,0,0.3); }
+        .btn:active { transform: translateY(0); box-shadow: none; }
+        .btn-primary { background: linear-gradient(135deg, #3b82f6, #2563eb); color: #fff; }
+        .btn-danger  { background: linear-gradient(135deg, #ef4444, #dc2626); color: #fff; }
+        .btn-success { background: linear-gradient(135deg, #10b981, #059669); color: #fff; }
+        .btn-amber   { background: linear-gradient(135deg, #f59e0b, #d97706); color: #000; }
+        .btn-ai-on   { background: #10b981; color: #fff; box-shadow: 0 0 12px rgba(16,185,129,0.4); }
+        .btn-ai-off  { background: #334155; color: #94a3b8; }
+        .btn-algo-on { background: #f59e0b; color: #000; box-shadow: 0 0 12px rgba(245,158,11,0.4); }
+
+        /* --- Mode selector --- */
+        .mode-selector {
+            display: flex;
+            gap: 4px;
+            background: #0a0e1a;
+            border-radius: 10px;
+            padding: 4px;
+            border: 1px solid #1e293b;
+        }
+        .mode-btn {
+            padding: 8px 20px;
+            border: none;
+            border-radius: 8px;
+            cursor: pointer;
+            font-size: 0.85rem;
+            font-weight: 600;
+            background: transparent;
+            color: #64748b;
+            transition: all 0.2s;
+        }
+        .mode-btn:hover { color: #94a3b8; background: rgba(255,255,255,0.03); }
+        .mode-btn.active-manual { background: #1e293b; color: #e2e8f0; box-shadow: 0 2px 8px rgba(0,0,0,0.2); }
+        .mode-btn.active-ai { background: linear-gradient(135deg, #10b981, #059669); color: #fff; box-shadow: 0 2px 12px rgba(16,185,129,0.3); }
+        .mode-btn.active-algo { background: linear-gradient(135deg, #f59e0b, #d97706); color: #000; box-shadow: 0 2px 12px rgba(245,158,11,0.3); }
+
+        /* --- Status bar --- */
+        .status-bar {
+            background: linear-gradient(135deg, #131827, #1a2035);
+            border: 1px solid #1e293b;
+            border-radius: 14px;
+            padding: 14px 24px;
+            margin-bottom: 16px;
+            display: flex;
+            justify-content: space-around;
+            flex-wrap: wrap;
+            gap: 8px 12px;
+        }
+        .status-item {
+            text-align: center;
+            min-width: 80px;
+            padding: 4px 8px;
+        }
+        .status-item .lbl {
+            font-size: 0.62rem;
+            color: #475569;
+            text-transform: uppercase;
+            letter-spacing: 0.08em;
+            font-weight: 600;
+        }
+        .status-item .val {
+            font-size: 1.1rem;
+            font-weight: 700;
+            margin-top: 2px;
+            font-variant-numeric: tabular-nums;
+        }
+        .violation { color: #ef4444 !important; }
+
+        /* --- Chart views --- */
+        #combinedView {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 16px;
+            margin-bottom: 16px;
+        }
+        #splitView { display: none; }
+        .split-top {
+            display: grid;
+            grid-template-columns: 1fr 1fr 1fr;
+            gap: 16px;
+            margin-bottom: 16px;
+        }
+        .split-bottom {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 16px;
+            margin-bottom: 16px;
+            max-width: 67%;
+            margin-left: auto;
+            margin-right: auto;
+        }
+        .chart-card {
+            background: linear-gradient(135deg, #131827, #1a2035);
+            border: 1px solid #1e293b;
+            border-radius: 14px;
+            padding: 14px 16px;
+            position: relative;
+        }
+        .chart-card .live-value {
+            position: absolute;
+            top: 12px;
+            right: 16px;
+            font-size: 1.1rem;
+            font-weight: 700;
+            font-variant-numeric: tabular-nums;
+            z-index: 1;
+        }
+
+        /* --- Panel (shared card style) --- */
+        .panel {
+            background: linear-gradient(135deg, #131827, #1a2035);
+            border: 1px solid #1e293b;
+            border-radius: 14px;
+            padding: 18px 22px;
+            margin-bottom: 16px;
+        }
+        .panel-title {
+            font-size: 0.72rem;
+            font-weight: 700;
+            text-transform: uppercase;
+            letter-spacing: 0.08em;
+            color: #475569;
+            margin-bottom: 14px;
+        }
+
+        /* --- Controls panel --- */
+        .controls {
+            background: linear-gradient(135deg, #131827, #1a2035);
+            border: 1px solid #1e293b;
+            border-radius: 14px;
+            padding: 18px 22px;
+            margin-bottom: 16px;
+        }
+
+        /* AI control bar */
+        .ai-bar {
+            display: flex;
+            align-items: center;
+            gap: 18px;
+            margin-bottom: 16px;
+            padding-bottom: 16px;
+            border-bottom: 1px solid #1e293b;
+            flex-wrap: wrap;
+        }
+        .ai-bar .ai-label {
+            font-size: 0.8rem;
+            color: #94a3b8;
+        }
+        .ai-info {
+            font-size: 0.82rem;
+            color: #64748b;
+            display: flex;
+            gap: 18px;
+        }
+        .ai-info span { font-variant-numeric: tabular-nums; }
+        .ai-info .val { color: #e2e8f0; font-weight: 600; }
+
+        /* Sliders */
+        .sliders {
+            display: grid;
+            grid-template-columns: 1fr 1fr 1fr 1fr;
+            gap: 20px;
+            margin-bottom: 16px;
+        }
+        .slider-group label {
+            display: block;
+            font-size: 0.75rem;
+            color: #64748b;
+            margin-bottom: 6px;
+            font-weight: 600;
+            text-transform: uppercase;
+            letter-spacing: 0.03em;
+        }
+        .slider-group.disabled label { color: #334155; }
+        .slider-group.disabled input { opacity: 0.3; pointer-events: none; }
+        .slider-row {
+            display: flex;
+            align-items: center;
+            gap: 10px;
+        }
+        .slider-row input[type="range"] {
+            flex: 1;
+            accent-color: #3b82f6;
+            height: 6px;
+        }
+        .slider-row input[type="number"] {
+            width: 72px;
+            padding: 6px 8px;
+            background: #0a0e1a;
+            border: 1px solid #1e293b;
+            border-radius: 8px;
+            color: #f8fafc;
+            font-size: 0.88rem;
+            font-weight: 600;
+            text-align: center;
+            font-variant-numeric: tabular-nums;
+            transition: border-color 0.2s;
+        }
+        .slider-row input[type="number"]:focus {
+            outline: none;
+            border-color: #3b82f6;
+            box-shadow: 0 0 0 3px rgba(59,130,246,0.15);
+        }
+        .slider-unit {
+            font-size: 0.75rem;
+            color: #475569;
+            min-width: 22px;
+            font-weight: 600;
+        }
+
+        /* Actions row */
+        .actions {
+            display: flex;
+            align-items: center;
+            gap: 16px;
+            flex-wrap: wrap;
+        }
+        .option-group {
+            display: flex;
+            align-items: center;
+            gap: 8px;
+            color: #94a3b8;
+            font-size: 0.85rem;
+        }
+        .option-group input[type="number"] {
+            width: 65px;
+            padding: 6px 8px;
+            background: #0a0e1a;
+            border: 1px solid #1e293b;
+            border-radius: 8px;
+            color: #e2e8f0;
+            font-size: 0.85rem;
+            text-align: center;
+            transition: border-color 0.2s;
+        }
+        .option-group input[type="number"]:focus {
+            outline: none;
+            border-color: #3b82f6;
+            box-shadow: 0 0 0 3px rgba(59,130,246,0.15);
+        }
+        .option-group input[type="checkbox"] {
+            accent-color: #3b82f6;
+            width: 16px; height: 16px;
+            cursor: pointer;
+        }
+
+        /* --- Collapsible sections --- */
+        details.settings-section {
+            background: linear-gradient(135deg, #131827, #1a2035);
+            border: 1px solid #1e293b;
+            border-radius: 14px;
+            margin-bottom: 16px;
+            overflow: hidden;
+        }
+        details.settings-section summary {
+            padding: 14px 22px;
+            cursor: pointer;
+            font-size: 0.78rem;
+            font-weight: 700;
+            text-transform: uppercase;
+            letter-spacing: 0.06em;
+            color: #64748b;
+            list-style: none;
+            display: flex;
+            align-items: center;
+            gap: 10px;
+            user-select: none;
+            transition: all 0.2s;
+        }
+        details.settings-section summary:hover { color: #e2e8f0; background: rgba(255,255,255,0.02); }
+        details.settings-section summary::-webkit-details-marker { display: none; }
+        details.settings-section summary::before {
+            content: '\25B6';
+            font-size: 0.55rem;
+            transition: transform 0.2s;
+            color: #475569;
+        }
+        details.settings-section[open] summary::before {
+            transform: rotate(90deg);
+            color: #3b82f6;
+        }
+        details.settings-section[open] summary {
+            border-bottom: 1px solid #1e293b;
+            color: #94a3b8;
+        }
+        .settings-body {
+            padding: 16px 22px;
+        }
+
+        /* --- Config grid --- */
+        .config-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fill, minmax(150px, 1fr));
+            gap: 14px;
+        }
+        .config-field label {
+            display: block;
+            font-size: 0.68rem;
+            color: #475569;
+            text-transform: uppercase;
+            letter-spacing: 0.05em;
+            margin-bottom: 5px;
+            font-weight: 600;
+        }
+        .config-field input[type="number"] {
+            width: 100%;
+            padding: 8px 10px;
+            background: #0a0e1a;
+            border: 1px solid #1e293b;
+            border-radius: 8px;
+            color: #e2e8f0;
+            font-size: 0.88rem;
+            font-weight: 600;
+            text-align: center;
+            font-variant-numeric: tabular-nums;
+            transition: all 0.2s;
+        }
+        .config-field input[type="number"]:focus {
+            outline: none;
+            border-color: #3b82f6;
+            box-shadow: 0 0 0 3px rgba(59,130,246,0.15);
+        }
+        .config-field .unit {
+            font-size: 0.65rem;
+            color: #334155;
+            text-align: center;
+            margin-top: 3px;
+            font-weight: 500;
+        }
+
+        /* --- Day sim bar --- */
+        .day-sim-bar {
+            display: flex;
+            align-items: center;
+            gap: 16px;
+            flex-wrap: wrap;
+        }
+        .day-sim-bar label {
+            font-size: 0.75rem;
+            color: #64748b;
+            font-weight: 600;
+            text-transform: uppercase;
+            letter-spacing: 0.03em;
+        }
+        .day-sim-bar input[type="number"] {
+            width: 70px;
+            padding: 6px 8px;
+            background: #0a0e1a;
+            border: 1px solid #1e293b;
+            border-radius: 8px;
+            color: #e2e8f0;
+            font-size: 0.85rem;
+            text-align: center;
+            font-weight: 600;
+            transition: border-color 0.2s;
+        }
+        .day-sim-bar input[type="number"]:focus {
+            outline: none;
+            border-color: #3b82f6;
+            box-shadow: 0 0 0 3px rgba(59,130,246,0.15);
+        }
+        .day-progress {
+            font-size: 0.82rem;
+            color: #64748b;
+            font-variant-numeric: tabular-nums;
+            font-weight: 500;
+        }
+
+        /* --- Compare panel --- */
+        #comparePanel {
+            display: none;
+            background: linear-gradient(135deg, #131827, #1a2035);
+            border: 1px solid #1e293b;
+            border-radius: 14px;
+            padding: 22px;
+            margin-bottom: 16px;
+        }
+        #comparePanel h2 {
+            font-size: 1.05rem;
+            margin-bottom: 16px;
+            color: #f8fafc;
+            font-weight: 700;
+        }
+        .compare-grid {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 16px;
+            margin-bottom: 18px;
+        }
+        .compare-card {
+            background: #0a0e1a;
+            border-radius: 12px;
+            padding: 18px;
+            border: 2px solid #1e293b;
+            transition: border-color 0.3s;
+        }
+        .compare-card.winner { border-color: #10b981; box-shadow: 0 0 20px rgba(16,185,129,0.1); }
+        .compare-card h3 {
+            font-size: 0.92rem;
+            margin-bottom: 14px;
+            padding-bottom: 10px;
+            border-bottom: 1px solid #1e293b;
+            font-weight: 700;
+        }
+        .compare-card h3.algo-title { color: #f59e0b; }
+        .compare-card h3.ai-title { color: #10b981; }
+        .compare-row {
+            display: flex;
+            justify-content: space-between;
+            padding: 6px 0;
+            font-size: 0.86rem;
+        }
+        .compare-row .label { color: #64748b; font-weight: 500; }
+        .compare-row .value { font-weight: 700; font-variant-numeric: tabular-nums; }
+        .compare-row .positive { color: #10b981; }
+        .compare-row .negative { color: #ef4444; }
+        .compare-charts {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 16px;
+        }
+        .compare-charts .chart-card { background: #0a0e1a; border-color: #1e293b; }
+        .compare-winner {
+            text-align: center;
+            font-size: 1rem;
+            font-weight: 700;
+            padding: 12px;
+            border-radius: 10px;
+            margin-bottom: 16px;
+        }
+    </style>
+</head>
+<body>
+
+<header>
+    <div class="logo-area">
+        <div class="logo-icon">E</div>
+        <h1>EMSAI <span>Dashboard</span></h1>
+    </div>
+    <div class="header-right">
+        <button class="btn btn-danger" onclick="doReset()">Reset System</button>
+    </div>
+</header>
+
+<!-- Live status bar (moved to top for visibility) -->
+<div class="status-bar">
+    <div class="status-item">
+        <div class="lbl">Grid</div>
+        <div class="val" style="color:#3b82f6" id="statusGrid">0.0 kW</div>
+    </div>
+    <div class="status-item">
+        <div class="lbl">PV Output</div>
+        <div class="val" style="color:#f59e0b" id="statusPV">0.0 kW</div>
+    </div>
+    <div class="status-item">
+        <div class="lbl">PV Limit</div>
+        <div class="val" style="color:#f59e0b" id="statusPVLimit">200 kW</div>
+    </div>
+    <div class="status-item">
+        <div class="lbl">Battery</div>
+        <div class="val" style="color:#8b5cf6" id="statusBattery">0.0 kW</div>
+    </div>
+    <div class="status-item">
+        <div class="lbl">Load</div>
+        <div class="val" style="color:#ef4444" id="statusLoad">0.0 kW</div>
+    </div>
+    <div class="status-item">
+        <div class="lbl">SOC</div>
+        <div class="val" style="color:#10b981" id="statusSOC">50.0%</div>
+    </div>
+    <div class="status-item">
+        <div class="lbl">Export Limit</div>
+        <div class="val" style="color:#f97316" id="statusExportLimit">10 kW</div>
+    </div>
+    <div class="status-item">
+        <div class="lbl">Battery Wear</div>
+        <div class="val" style="color:#f97316" id="statusBattCost">0.00 shekel</div>
+    </div>
+    <div class="status-item">
+        <div class="lbl">Net Profit</div>
+        <div class="val" style="color:#10b981" id="statusProfit">0.00 shekel</div>
+    </div>
+    <div class="status-item">
+        <div class="lbl">Mode</div>
+        <div class="val" style="color:#94a3b8" id="statusMode">Manual</div>
+    </div>
+</div>
+
+<!-- Combined view (default) -->
+<div id="combinedView">
+    <div class="chart-card">
+        <canvas id="chartCombinedPower"></canvas>
+    </div>
+    <div class="chart-card">
+        <canvas id="chartCombinedSOC"></canvas>
+    </div>
+</div>
+
+<!-- Split view (toggled) -->
+<div id="splitView">
+    <div class="split-top">
+        <div class="chart-card">
+            <span class="live-value" id="liveGrid" style="color:#3b82f6">--</span>
+            <canvas id="chartGrid"></canvas>
+        </div>
+        <div class="chart-card">
+            <span class="live-value" id="livePV" style="color:#f59e0b">--</span>
+            <canvas id="chartPV"></canvas>
+        </div>
+        <div class="chart-card">
+            <span class="live-value" id="liveBattery" style="color:#8b5cf6">--</span>
+            <canvas id="chartBattery"></canvas>
+        </div>
+    </div>
+    <div class="split-bottom">
+        <div class="chart-card">
+            <span class="live-value" id="liveLoad" style="color:#ef4444">--</span>
+            <canvas id="chartLoad"></canvas>
+        </div>
+        <div class="chart-card">
+            <span class="live-value" id="liveSOC" style="color:#10b981">--</span>
+            <canvas id="chartSOC"></canvas>
+        </div>
+    </div>
+</div>
+
+<!-- Control Panel -->
+<div class="controls">
+    <!-- Mode + Export Limit -->
+    <div class="ai-bar">
+        <div class="mode-selector">
+            <button class="mode-btn active-manual" id="modeManual" onclick="setMode('manual')">Manual</button>
+            <button class="mode-btn" id="modeAI" onclick="setMode('ai')">AI (DDPG)</button>
+            <button class="mode-btn" id="modeAlgo" onclick="setMode('algorithm')">Algorithm</button>
+        </div>
+        <div class="slider-group" style="margin:0; flex: 0 0 auto;">
+            <label>Export Limit</label>
+            <div class="slider-row">
+                <input type="range" id="exportLimitSlider" min="0" max="50" step="1" value="10"
+                       oninput="syncFromSlider('exportLimit'); sendExportLimit()">
+                <input type="number" id="exportLimitInput" min="0" max="50" step="1" value="10"
+                       oninput="syncFromInput('exportLimit'); sendExportLimit()">
+                <span class="slider-unit">kW</span>
+            </div>
+        </div>
+        <div class="ai-info" id="controllerInfo" style="display:none">
+            <span>Batt Cmd: <span class="val" id="infoBattCmd">--</span></span>
+            <span id="infoRewardWrap">Reward: <span class="val" id="infoReward">--</span></span>
+            <span id="infoStrategyWrap" style="display:none">Strategy: <span class="val" id="infoStrategy">--</span></span>
+            <span>Profit/step: <span class="val" id="infoMoney">--</span></span>
+        </div>
+    </div>
+
+    <!-- Manual sliders -->
+    <div class="sliders">
+        <div class="slider-group" id="sunGroup">
+            <label>Sun Power</label>
+            <div class="slider-row">
+                <input type="range" id="sunSlider" min="0" max="200" step="1" value="50"
+                       oninput="syncFromSlider('sun')">
+                <input type="number" id="sunInput" min="0" max="200" step="1" value="50"
+                       oninput="syncFromInput('sun')">
+                <span class="slider-unit">kW</span>
+            </div>
+        </div>
+        <div class="slider-group" id="loadGroup">
+            <label>Load</label>
+            <div class="slider-row">
+                <input type="range" id="loadSlider" min="0" max="100" step="1" value="20"
+                       oninput="syncFromSlider('load')">
+                <input type="number" id="loadInput" min="0" max="100" step="1" value="20"
+                       oninput="syncFromInput('load')">
+                <span class="slider-unit">kW</span>
+            </div>
+        </div>
+        <div class="slider-group" id="batteryGroup">
+            <label>Battery Command (+ charge / - discharge)</label>
+            <div class="slider-row">
+                <input type="range" id="batterySlider" min="-20" max="20" step="0.5" value="0"
+                       oninput="syncFromSlider('battery')">
+                <input type="number" id="batteryInput" min="-20" max="20" step="0.5" value="0"
+                       oninput="syncFromInput('battery')">
+                <span class="slider-unit">kW</span>
+            </div>
+        </div>
+        <div class="slider-group" id="pvLimitGroup" style="display:none">
+            <label>PV Limit (auto-controlled)</label>
+            <div class="slider-row">
+                <input type="range" id="pvLimitSlider" min="0" max="200" step="1" value="200" disabled>
+                <input type="number" id="pvLimitInput" min="0" max="200" step="1" value="200" disabled>
+                <span class="slider-unit">kW</span>
+            </div>
+        </div>
+    </div>
+
+    <!-- Step + options row -->
+    <div class="actions">
+        <button class="btn btn-primary" onclick="doStep()" style="padding:9px 28px;">Next Step</button>
+        <div class="option-group">
+            <label><input type="checkbox" id="autoStep" onchange="toggleAutoStep()"> Auto-run every</label>
+            <input type="number" id="autoInterval" value="400" min="100" max="5000" step="100">
+            <span>ms</span>
+        </div>
+        <div class="option-group" style="margin-left:12px;">
+            <label><input type="checkbox" id="splitCheck" onchange="toggleSplit()"> Split Graphs</label>
+        </div>
+    </div>
+</div>
+
+<!-- Day Simulation -->
+<div class="panel">
+    <div class="panel-title">Day Simulation</div>
+    <div class="day-sim-bar">
+        <label>Sun Peak</label>
+        <input type="number" id="daySimSun" value="120" min="20" max="180">
+        <label>Load Base</label>
+        <input type="number" id="daySimLoad" value="25" min="5" max="40">
+        <button class="btn btn-amber" onclick="startDaySim()">Simulate Day</button>
+        <button class="btn btn-danger" onclick="stopDaySim()" id="stopDayBtn" style="display:none">Stop Sim</button>
+        <span class="day-progress" id="dayProgress"></span>
+    </div>
+</div>
+
+<!-- Pricing (collapsible) -->
+<details class="settings-section">
+    <summary>Pricing</summary>
+    <div class="settings-body">
+        <div class="config-grid" style="margin-bottom:12px;">
+            <div class="config-field">
+                <label>Export Price</label>
+                <input type="number" id="exportPriceInput" value="0.48" min="0" max="5" step="0.01">
+                <div class="unit">shekel/kWh</div>
+            </div>
+            <div class="config-field">
+                <label>Import Price</label>
+                <input type="number" id="importPriceInput" value="0.64" min="0" max="5" step="0.01">
+                <div class="unit">shekel/kWh</div>
+            </div>
+            <div class="config-field">
+                <label>Cycling Cost</label>
+                <input type="number" id="cyclingCostInput" value="0.05" min="0" max="1" step="0.001">
+                <div class="unit">shekel/kWh</div>
+            </div>
+            <div class="config-field" style="display:flex; align-items:flex-end;">
+                <button class="btn btn-primary" onclick="updatePrices()" style="width:100%; padding:8px 16px;">Apply Prices</button>
+            </div>
+        </div>
+    </div>
+</details>
+
+<!-- Compare (collapsible) -->
+<details class="settings-section">
+    <summary>AI vs Algorithm Comparison</summary>
+    <div class="settings-body">
+        <div class="config-grid" style="margin-bottom:14px;">
+            <div class="config-field">
+                <label>Days</label>
+                <input type="number" id="compareDays" value="7" min="1" max="30">
+            </div>
+            <div class="config-field">
+                <label>Sun Peak</label>
+                <input type="number" id="cmpSunPeak" value="120" min="0" max="300">
+                <div class="unit">kW</div>
+            </div>
+            <div class="config-field">
+                <label>Load Base</label>
+                <input type="number" id="cmpLoadBase" value="25" min="0" max="100">
+                <div class="unit">kW</div>
+            </div>
+            <div class="config-field">
+                <label>Export Limit</label>
+                <input type="number" id="cmpExportLimit" value="50" min="0" max="200">
+                <div class="unit">kW</div>
+            </div>
+        </div>
+        <div class="panel-title" style="margin-top:4px;">System Parameters</div>
+        <div class="config-grid" style="margin-bottom:14px;">
+            <div class="config-field">
+                <label>PV Max</label>
+                <input type="number" id="cmpPvMax" value="200" min="1" max="1000">
+                <div class="unit">kW</div>
+            </div>
+            <div class="config-field">
+                <label>Battery Capacity</label>
+                <input type="number" id="cmpBattCapacity" value="500" min="1" max="5000">
+                <div class="unit">kWh</div>
+            </div>
+            <div class="config-field">
+                <label>SOC Init</label>
+                <input type="number" id="cmpSocInit" value="50" min="0" max="100">
+                <div class="unit">%</div>
+            </div>
+            <div class="config-field">
+                <label>SOC Min</label>
+                <input type="number" id="cmpSocMin" value="20" min="0" max="100">
+                <div class="unit">%</div>
+            </div>
+            <div class="config-field">
+                <label>SOC Max</label>
+                <input type="number" id="cmpSocMax" value="90" min="0" max="100">
+                <div class="unit">%</div>
+            </div>
+            <div class="config-field">
+                <label>Charge kW</label>
+                <input type="number" id="cmpMaxCharge" value="20" min="0" max="200">
+                <div class="unit">kW</div>
+            </div>
+            <div class="config-field">
+                <label>Discharge kW</label>
+                <input type="number" id="cmpMaxDischarge" value="20" min="0" max="200">
+                <div class="unit">kW</div>
+            </div>
+        </div>
+        <button class="btn btn-primary" onclick="runCompare()" style="width:100%; padding:12px; font-size:0.9rem;">Run Comparison</button>
+    </div>
+</details>
+
+<!-- Compare results panel -->
+<div id="comparePanel">
+    <h2 id="compareTitle">Algorithm vs AI (DDPG) — Comparison</h2>
+    <div class="compare-winner" id="compareWinner"></div>
+    <div class="compare-grid">
+        <div class="compare-card" id="cardAlgo">
+            <h3 class="algo-title">Algorithm (Rule-based)</h3>
+            <div class="compare-row"><span class="label">Net Profit</span><span class="value" id="cmpAlgoNetProfit">--</span></div>
+            <div class="compare-row"><span class="label">Export Revenue</span><span class="value" id="cmpAlgoExportRev">--</span></div>
+            <div class="compare-row"><span class="label">Import Cost</span><span class="value" id="cmpAlgoImportCost">--</span></div>
+            <div class="compare-row"><span class="label">Battery Wear</span><span class="value" id="cmpAlgoBattCost">--</span></div>
+            <div class="compare-row"><span class="label">Export kWh</span><span class="value" id="cmpAlgoExportKwh">--</span></div>
+            <div class="compare-row"><span class="label">Import kWh</span><span class="value" id="cmpAlgoImportKwh">--</span></div>
+            <div class="compare-row"><span class="label">Final SOC</span><span class="value" id="cmpAlgoSOC">--</span></div>
+            <div class="compare-row"><span class="label">Violations</span><span class="value" id="cmpAlgoViol">--</span></div>
+        </div>
+        <div class="compare-card" id="cardAI">
+            <h3 class="ai-title">AI (DDPG)</h3>
+            <div class="compare-row"><span class="label">Net Profit</span><span class="value" id="cmpAINetProfit">--</span></div>
+            <div class="compare-row"><span class="label">Export Revenue</span><span class="value" id="cmpAIExportRev">--</span></div>
+            <div class="compare-row"><span class="label">Import Cost</span><span class="value" id="cmpAIImportCost">--</span></div>
+            <div class="compare-row"><span class="label">Battery Wear</span><span class="value" id="cmpAIBattCost">--</span></div>
+            <div class="compare-row"><span class="label">Export kWh</span><span class="value" id="cmpAIExportKwh">--</span></div>
+            <div class="compare-row"><span class="label">Import kWh</span><span class="value" id="cmpAIImportKwh">--</span></div>
+            <div class="compare-row"><span class="label">Final SOC</span><span class="value" id="cmpAISOC">--</span></div>
+            <div class="compare-row"><span class="label">Violations</span><span class="value" id="cmpAIViol">--</span></div>
+        </div>
+    </div>
+    <div class="compare-charts">
+        <div class="chart-card">
+            <canvas id="chartCompareGrid"></canvas>
+        </div>
+        <div class="chart-card">
+            <canvas id="chartCompareBattery"></canvas>
+        </div>
+        <div class="chart-card">
+            <canvas id="chartComparePVLoad"></canvas>
+        </div>
+        <div class="chart-card">
+            <canvas id="chartCompareSOC"></canvas>
+        </div>
+        <div class="chart-card">
+            <canvas id="chartCompareLoad"></canvas>
+        </div>
+        <div class="chart-card" style="grid-column: 1 / -1;">
+            <canvas id="chartCompareProfit"></canvas>
+        </div>
+    </div>
+</div>
+
+<script>
+    // ============================================================
+    // State
+    // ============================================================
+    let controlMode = 'manual'; // 'manual', 'ai', 'algorithm'
+    let isSplit = false;
+    let lastHistory = null;
+    let autoTimer = null;
+    let daySimTimer = null;
+
+    // ============================================================
+    // Slider <-> Number input sync
+    // ============================================================
+    function syncFromSlider(name) {
+        document.getElementById(name + 'Input').value = document.getElementById(name + 'Slider').value;
+    }
+    function syncFromInput(name) {
+        document.getElementById(name + 'Slider').value = document.getElementById(name + 'Input').value;
+    }
+
+    // ============================================================
+    // Mode selector
+    // ============================================================
+    async function setMode(mode) {
+        const resp = await fetch('/api/set_mode', {
+            method: 'POST',
+            headers: { 'Content-Type': 'application/json' },
+            body: JSON.stringify({ mode: mode }),
+        });
+        const data = await resp.json();
+        controlMode = data.control_mode;
+        updateModeUI();
+    }
+
+    function updateModeUI() {
+        const btnManual = document.getElementById('modeManual');
+        const btnAI = document.getElementById('modeAI');
+        const btnAlgo = document.getElementById('modeAlgo');
+
+        // Reset all buttons
+        btnManual.className = 'mode-btn';
+        btnAI.className = 'mode-btn';
+        btnAlgo.className = 'mode-btn';
+
+        const isAuto = controlMode === 'ai' || controlMode === 'algorithm';
+
+        if (controlMode === 'manual') {
+            btnManual.className = 'mode-btn active-manual';
+        } else if (controlMode === 'ai') {
+            btnAI.className = 'mode-btn active-ai';
+        } else if (controlMode === 'algorithm') {
+            btnAlgo.className = 'mode-btn active-algo';
+        }
+
+        // Battery slider: disabled when AI or Algorithm controls it
+        if (isAuto) {
+            document.getElementById('batteryGroup').classList.add('disabled');
+            document.getElementById('controllerInfo').style.display = 'flex';
+            document.getElementById('pvLimitGroup').style.display = 'block';
+        } else {
+            document.getElementById('batteryGroup').classList.remove('disabled');
+            document.getElementById('controllerInfo').style.display = 'none';
+            document.getElementById('pvLimitGroup').style.display = 'none';
+        }
+
+        // Show reward for AI, strategy for Algorithm
+        if (controlMode === 'ai') {
+            document.getElementById('infoRewardWrap').style.display = '';
+            document.getElementById('infoStrategyWrap').style.display = 'none';
+        } else if (controlMode === 'algorithm') {
+            document.getElementById('infoRewardWrap').style.display = 'none';
+            document.getElementById('infoStrategyWrap').style.display = '';
+        }
+    }
+
+    // ============================================================
+    // Export limit
+    // ============================================================
+    async function sendExportLimit() {
+        const val = parseFloat(document.getElementById('exportLimitInput').value) || 10;
+        await fetch('/api/set_export_limit', {
+            method: 'POST',
+            headers: { 'Content-Type': 'application/json' },
+            body: JSON.stringify({ export_limit: val }),
+        });
+        document.getElementById('statusExportLimit').textContent = val + ' kW';
+    }
+
+    // ============================================================
+    // Prices
+    // ============================================================
+    async function updatePrices() {
+        const data = {
+            export_price: parseFloat(document.getElementById('exportPriceInput').value) || 0.48,
+            import_price: parseFloat(document.getElementById('importPriceInput').value) || 0.64,
+            cycling_cost: parseFloat(document.getElementById('cyclingCostInput').value) || 0.05,
+        };
+        await fetch('/api/set_prices', {
+            method: 'POST',
+            headers: { 'Content-Type': 'application/json' },
+            body: JSON.stringify(data),
+        });
+    }
+
+    // ============================================================
+    // Chart helpers
+    // ============================================================
+    const CHART_THEME = {
+        xGrid: '#1e293b', yGrid: '#334155',
+        tick: '#4b5563', label: '#64748b', title: '#e2e8f0',
+    };
+
+    /* Format timestep number to "HH:MM" (single day) or "D1 HH:MM" (multi-day) */
+    function formatTime(step, multiDay) {
+        const totalHours = (step - 1) * 0.25;
+        const h = Math.floor(totalHours % 24);
+        const m = Math.round((totalHours % 1) * 60);
+        const hhmm = String(h).padStart(2, '0') + ':' + String(m).padStart(2, '0');
+        if (!multiDay) return hhmm;
+        const day = Math.floor(totalHours / 24) + 1;
+        return 'D' + day + ' ' + hhmm;
+    }
+
+    function baseOpts(titleText, yLabel, yMin, yMax, showLegend) {
+        return {
+            responsive: true,
+            maintainAspectRatio: true,
+            animation: false,
+            interaction: {
+                mode: 'index',
+                intersect: false,
+            },
+            plugins: {
+                title: { display: true, text: titleText, color: CHART_THEME.title, font: { size: 14, weight: '600' } },
+                legend: { display: !!showLegend, labels: { color: '#94a3b8', usePointStyle: true, pointStyle: 'line' } },
+                tooltip: {
+                    enabled: true,
+                    backgroundColor: 'rgba(15, 23, 42, 0.95)',
+                    titleColor: '#e2e8f0',
+                    bodyColor: '#cbd5e1',
+                    borderColor: '#334155',
+                    borderWidth: 1,
+                    padding: 10,
+                    cornerRadius: 8,
+                    displayColors: true,
+                    boxPadding: 4,
+                    callbacks: {
+                        label: function(ctx) {
+                            return ctx.dataset.label + ': ' + ctx.parsed.y.toFixed(2);
+                        }
+                    }
+                },
+            },
+            scales: {
+                x: {
+                    title: { display: true, text: 'Time of Day', color: CHART_THEME.label, font: { size: 11 } },
+                    ticks: {
+                        color: CHART_THEME.tick,
+                        maxTicksLimit: 13,
+                        maxRotation: 0,
+                        font: { size: 10 },
+                    },
+                    grid: { color: CHART_THEME.xGrid },
+                },
+                y: {
+                    min: yMin, max: yMax,
+                    title: { display: true, text: yLabel, color: CHART_THEME.label, font: { size: 11 } },
+                    ticks: {
+                        color: CHART_THEME.tick,
+                        font: { size: 10 },
+                        padding: 6,
+                    },
+                    grid: { color: CHART_THEME.yGrid },
+                }
+            }
+        };
+    }
+
+    function ds(label, color, fill, dashed) {
+        return {
+            label: label,
+            data: [],
+            borderColor: color,
+            backgroundColor: fill || 'transparent',
+            borderWidth: 2,
+            pointRadius: 0,
+            pointHoverRadius: 5,
+            tension: 0.3,
+            fill: !!fill,
+            borderDash: dashed ? [6, 4] : [],
+        };
+    }
+
+    // ============================================================
+    // Combined charts (default view)
+    // ============================================================
+    const combinedPower = new Chart(document.getElementById('chartCombinedPower'), {
+        type: 'line',
+        data: {
+            labels: [],
+            datasets: [
+                ds('Grid (kW)',        '#3b82f6', null),
+                ds('PV (kW)',         '#f59e0b', null),
+                ds('Battery (kW)',    '#8b5cf6', null),
+                ds('Load (kW)',       '#ef4444', null),
+                ds('Export Limit',    '#f97316', null, true),
+            ]
+        },
+        options: baseOpts('Power Flow', 'kW', undefined, undefined, true),
+    });
+
+    const combinedSOC = new Chart(document.getElementById('chartCombinedSOC'), {
+        type: 'line',
+        data: { labels: [], datasets: [ds('SOC (%)', '#10b981', 'rgba(16,185,129,0.12)')] },
+        options: baseOpts('Battery SOC', '%', 0, 100, false),
+    });
+
+    // ============================================================
+    // Split charts
+    // ============================================================
+    let splitCharts = null;
+
+    const SPLIT_DEFS = [
+        { key: 'grid',    id: 'chartGrid',    title: 'Grid Meter AC', color: '#3b82f6', fill: 'rgba(59,130,246,0.08)',  yMin: undefined, yMax: undefined, yLabel: 'kW',
+          extra: [ds('Export Limit', '#f97316', null, true)] },
+        { key: 'pv',      id: 'chartPV',      title: 'PV Output',     color: '#f59e0b', fill: 'rgba(245,158,11,0.10)',  yMin: 0,         yMax: undefined, yLabel: 'kW' },
+        { key: 'battery', id: 'chartBattery', title: 'Storage AC',    color: '#8b5cf6', fill: 'rgba(139,92,246,0.08)',  yMin: undefined, yMax: undefined, yLabel: 'kW' },
+        { key: 'load',    id: 'chartLoad',    title: 'Load',          color: '#ef4444', fill: 'rgba(239,68,68,0.08)',   yMin: 0,         yMax: undefined, yLabel: 'kW' },
+        { key: 'soc',     id: 'chartSOC',     title: 'Battery SOC',   color: '#10b981', fill: 'rgba(16,185,129,0.12)',  yMin: 0,         yMax: 100,       yLabel: '%'  },
+    ];
+
+    function createSplitCharts() {
+        if (splitCharts) {
+            for (const c of Object.values(splitCharts)) c.destroy();
+        }
+        splitCharts = {};
+        for (const d of SPLIT_DEFS) {
+            const datasets = [ds(d.title, d.color, d.fill)];
+            if (d.extra) datasets.push(...d.extra);
+            splitCharts[d.key] = new Chart(document.getElementById(d.id), {
+                type: 'line',
+                data: { labels: [], datasets: datasets },
+                options: baseOpts(d.title, d.yLabel, d.yMin, d.yMax, !!d.extra),
+            });
+        }
+    }
+
+    function destroySplitCharts() {
+        if (!splitCharts) return;
+        for (const c of Object.values(splitCharts)) c.destroy();
+        splitCharts = null;
+    }
+
+    // ============================================================
+    // Split toggle
+    // ============================================================
+    function toggleSplit() {
+        isSplit = document.getElementById('splitCheck').checked;
+        if (isSplit) {
+            document.getElementById('combinedView').style.display = 'none';
+            document.getElementById('splitView').style.display = 'block';
+            createSplitCharts();
+        } else {
+            destroySplitCharts();
+            document.getElementById('splitView').style.display = 'none';
+            document.getElementById('combinedView').style.display = 'grid';
+        }
+        if (lastHistory) updateCharts(lastHistory);
+    }
+
+    // ============================================================
+    // Step
+    // ============================================================
+    async function doStep() {
+        const sun     = parseFloat(document.getElementById('sunInput').value)     || 0;
+        const load    = parseFloat(document.getElementById('loadInput').value)    || 0;
+        const battery = parseFloat(document.getElementById('batteryInput').value) || 0;
+
+        const resp = await fetch('/api/step', {
+            method: 'POST',
+            headers: { 'Content-Type': 'application/json' },
+            body: JSON.stringify({ sun, load, battery }),
+        });
+        const data = await resp.json();
+        lastHistory = data.history;
+        updateCharts(data.history);
+        updateStatus(data.status, data);
+
+        // Update controller info
+        if (data.controller_info) {
+            const ci = data.controller_info;
+            document.getElementById('infoBattCmd').textContent = ci.batt_cmd + ' kW';
+            document.getElementById('infoMoney').textContent = ci.step_money + ' shekel';
+            if (ci.reward !== undefined) {
+                document.getElementById('infoReward').textContent = ci.reward;
+            }
+            if (ci.strategy !== undefined) {
+                document.getElementById('infoStrategy').textContent = ci.strategy;
+            }
+            if (ci.pv_limit !== undefined) {
+                document.getElementById('pvLimitSlider').value = Math.round(ci.pv_limit);
+                document.getElementById('pvLimitInput').value = Math.round(ci.pv_limit);
+            }
+        }
+
+        // Update sun/load sliders if day sim is pushing values
+        if (data.sun !== undefined) {
+            document.getElementById('sunSlider').value = Math.round(data.sun);
+            document.getElementById('sunInput').value = Math.round(data.sun);
+        }
+        if (data.load !== undefined) {
+            document.getElementById('loadSlider').value = Math.round(data.load);
+            document.getElementById('loadInput').value = Math.round(data.load);
+        }
+
+        // Day sim progress
+        if (data.day_sim_step !== undefined) {
+            const hour = (data.day_sim_step * 0.25).toFixed(1);
+            document.getElementById('dayProgress').textContent =
+                'Step ' + data.day_sim_step + '/96  (' + hour + 'h)';
+            if (data.day_sim_done) {
+                stopDaySim();
+                document.getElementById('dayProgress').textContent += '  DONE';
+            }
+        }
+    }
+
+    function updateCharts(hist) {
+        const labels = hist.time.map(t => formatTime(t, false));
+
+        if (!isSplit) {
+            combinedPower.data.labels = labels;
+            combinedPower.data.datasets[0].data = hist.grid;
+            combinedPower.data.datasets[1].data = hist.pv;
+            combinedPower.data.datasets[2].data = hist.battery;
+            combinedPower.data.datasets[3].data = hist.load;
+            combinedPower.data.datasets[4].data = hist.export_limit;
+            combinedPower.update();
+
+            combinedSOC.data.labels = labels;
+            combinedSOC.data.datasets[0].data = hist.soc;
+            combinedSOC.update();
+        } else if (splitCharts) {
+            const mapping = { grid: hist.grid, pv: hist.pv, battery: hist.battery, load: hist.load, soc: hist.soc };
+            for (const [key, arr] of Object.entries(mapping)) {
+                splitCharts[key].data.labels = labels;
+                splitCharts[key].data.datasets[0].data = arr;
+                // Export limit line on grid chart
+                if (key === 'grid' && hist.export_limit) {
+                    splitCharts[key].data.datasets[1].data = hist.export_limit;
+                }
+                splitCharts[key].update();
+            }
+        }
+    }
+
+    function updateStatus(st, data) {
+        const grid = st.export_kw;
+        const limit = data ? data.export_limit : 10;
+        const isViolation = grid > limit + 0.1;
+
+        const gridEl = document.getElementById('statusGrid');
+        gridEl.textContent = (grid >= 0 ? '+' : '') + grid.toFixed(1) + ' kW';
+        gridEl.className = 'val' + (isViolation ? ' violation' : '');
+        gridEl.style.color = isViolation ? '#ef4444' : '#3b82f6';
+
+        document.getElementById('statusPV').textContent = st.pv_kw.toFixed(1) + ' kW';
+        document.getElementById('statusBattery').textContent =
+            (st.battery_kw >= 0 ? '+' : '') + st.battery_kw.toFixed(1) + ' kW';
+        document.getElementById('statusLoad').textContent = st.load_kw.toFixed(1) + ' kW';
+        document.getElementById('statusSOC').textContent = st.soc.toFixed(1) + '%';
+
+        if (data && data.cumulative_battery_cost !== undefined) {
+            document.getElementById('statusBattCost').textContent =
+                '-' + data.cumulative_battery_cost.toFixed(2) + ' shekel';
+        }
+
+        if (data && data.net_profit !== undefined) {
+            const p = data.net_profit;
+            const profitEl = document.getElementById('statusProfit');
+            profitEl.textContent = (p >= 0 ? '+' : '') + p.toFixed(2) + ' shekel';
+            profitEl.style.color = p >= 0 ? '#10b981' : '#ef4444';
+        } else if (data && data.cumulative_profit !== undefined) {
+            const p = data.cumulative_profit;
+            const profitEl = document.getElementById('statusProfit');
+            profitEl.textContent = (p >= 0 ? '+' : '') + p.toFixed(2) + ' shekel';
+            profitEl.style.color = p >= 0 ? '#10b981' : '#ef4444';
+        }
+
+        const modeNames = { manual: 'Manual', ai: 'AI (DDPG)', algorithm: 'Algorithm' };
+        const modeColors = { manual: '#94a3b8', ai: '#10b981', algorithm: '#f59e0b' };
+        const modeEl = document.getElementById('statusMode');
+        modeEl.textContent = modeNames[controlMode] || 'Manual';
+        modeEl.style.color = modeColors[controlMode] || '#94a3b8';
+
+        if (isSplit) {
+            document.getElementById('liveGrid').textContent    = (grid >= 0 ? '+' : '') + grid.toFixed(1) + ' kW';
+            document.getElementById('livePV').textContent       = st.pv_kw.toFixed(1) + ' kW';
+            document.getElementById('liveBattery').textContent  = (st.battery_kw >= 0 ? '+' : '') + st.battery_kw.toFixed(1) + ' kW';
+            document.getElementById('liveLoad').textContent     = st.load_kw.toFixed(1) + ' kW';
+            document.getElementById('liveSOC').textContent      = st.soc.toFixed(1) + '%';
+        }
+    }
+
+    // ============================================================
+    // Auto-step
+    // ============================================================
+    function toggleAutoStep() {
+        if (document.getElementById('autoStep').checked) {
+            const ms = parseInt(document.getElementById('autoInterval').value) || 400;
+            autoTimer = setInterval(doStep, ms);
+        } else {
+            clearInterval(autoTimer);
+            autoTimer = null;
+        }
+    }
+
+    // ============================================================
+    // Day simulation
+    // ============================================================
+    async function startDaySim() {
+        // Stop existing
+        stopDaySim();
+
+        const sunPeak = parseFloat(document.getElementById('daySimSun').value) || 120;
+        const loadBase = parseFloat(document.getElementById('daySimLoad').value) || 25;
+
+        await fetch('/api/day_sim', {
+            method: 'POST',
+            headers: { 'Content-Type': 'application/json' },
+            body: JSON.stringify({ sun_peak: sunPeak, load_base: loadBase }),
+        });
+
+        // Disable manual sun/load
+        document.getElementById('sunGroup').classList.add('disabled');
+        document.getElementById('loadGroup').classList.add('disabled');
+        document.getElementById('stopDayBtn').style.display = '';
+        document.getElementById('dayProgress').textContent = 'Starting...';
+
+        // Auto-step the day
+        daySimTimer = setInterval(doStep, 200);
+    }
+
+    async function stopDaySim() {
+        if (daySimTimer) {
+            clearInterval(daySimTimer);
+            daySimTimer = null;
+        }
+        document.getElementById('sunGroup').classList.remove('disabled');
+        document.getElementById('loadGroup').classList.remove('disabled');
+        document.getElementById('stopDayBtn').style.display = 'none';
+        await fetch('/api/stop_day_sim', { method: 'POST' });
+    }
+
+    // ============================================================
+    // Reset
+    // ============================================================
+    async function doReset() {
+        if (autoTimer) {
+            clearInterval(autoTimer);
+            autoTimer = null;
+            document.getElementById('autoStep').checked = false;
+        }
+        if (daySimTimer) {
+            clearInterval(daySimTimer);
+            daySimTimer = null;
+        }
+        document.getElementById('sunGroup').classList.remove('disabled');
+        document.getElementById('loadGroup').classList.remove('disabled');
+        document.getElementById('stopDayBtn').style.display = 'none';
+        document.getElementById('dayProgress').textContent = '';
+
+        await fetch('/api/reset', { method: 'POST' });
+        controlMode = 'manual';
+        updateModeUI();
+        lastHistory = null;
+
+        combinedPower.data.labels = [];
+        combinedPower.data.datasets.forEach(d => d.data = []);
+        combinedPower.update();
+        combinedSOC.data.labels = [];
+        combinedSOC.data.datasets[0].data = [];
+        combinedSOC.update();
+
+        destroySplitCharts();
+        if (isSplit) createSplitCharts();
+        ['liveGrid','livePV','liveBattery','liveLoad','liveSOC'].forEach(id => {
+            document.getElementById(id).textContent = '--';
+        });
+
+        document.getElementById('statusGrid').textContent    = '0.0 kW';
+        document.getElementById('statusGrid').style.color    = '#3b82f6';
+        document.getElementById('statusGrid').className      = 'val';
+        document.getElementById('statusPV').textContent      = '0.0 kW';
+        document.getElementById('statusPVLimit').textContent  = '200 kW';
+        document.getElementById('statusBattery').textContent = '0.0 kW';
+        document.getElementById('statusLoad').textContent    = '0.0 kW';
+        document.getElementById('statusSOC').textContent     = '50.0%';
+        document.getElementById('statusBattCost').textContent  = '0.00 shekel';
+        document.getElementById('statusProfit').textContent   = '0.00 shekel';
+        document.getElementById('statusProfit').style.color   = '#10b981';
+        document.getElementById('statusMode').textContent     = 'Manual';
+        document.getElementById('statusMode').style.color     = '#94a3b8';
+
+        // Reset price inputs to defaults
+        document.getElementById('exportPriceInput').value = '0.48';
+        document.getElementById('importPriceInput').value = '0.64';
+        document.getElementById('cyclingCostInput').value = '0.05';
+
+        // Hide compare panel on reset
+        document.getElementById('comparePanel').style.display = 'none';
+        destroyCompareCharts();
+    }
+
+    // ============================================================
+    // Compare AI vs Algorithm
+    // ============================================================
+    let compareGridChart = null;
+    let compareBatteryChart = null;
+    let comparePVLoadChart = null;
+    let compareSOCChart = null;
+    let compareLoadChart = null;
+    let compareProfitChart = null;
+
+    function destroyCompareCharts() {
+        if (compareGridChart) { compareGridChart.destroy(); compareGridChart = null; }
+        if (compareBatteryChart) { compareBatteryChart.destroy(); compareBatteryChart = null; }
+        if (comparePVLoadChart) { comparePVLoadChart.destroy(); comparePVLoadChart = null; }
+        if (compareSOCChart) { compareSOCChart.destroy(); compareSOCChart = null; }
+        if (compareLoadChart) { compareLoadChart.destroy(); compareLoadChart = null; }
+        if (compareProfitChart) { compareProfitChart.destroy(); compareProfitChart = null; }
+    }
+
+    async function runCompare() {
+        const days = parseInt(document.getElementById('compareDays').value) || 7;
+        const sunPeak = parseFloat(document.getElementById('cmpSunPeak').value) || 120;
+        const loadBase = parseFloat(document.getElementById('cmpLoadBase').value) || 25;
+        const expLimit = parseFloat(document.getElementById('cmpExportLimit').value) || 50;
+
+        const pvMax = parseFloat(document.getElementById('cmpPvMax').value) || 200;
+        const battCapacity = parseFloat(document.getElementById('cmpBattCapacity').value) || 500;
+        const socInit = parseFloat(document.getElementById('cmpSocInit').value) || 50;
+        const socMin = parseFloat(document.getElementById('cmpSocMin').value) || 20;
+        const socMax = parseFloat(document.getElementById('cmpSocMax').value) || 90;
+        const maxCharge = parseFloat(document.getElementById('cmpMaxCharge').value) || 20;
+        const maxDischarge = parseFloat(document.getElementById('cmpMaxDischarge').value) || 20;
+
+        document.getElementById('dayProgress').textContent = 'Running comparison (' + days + ' days)...';
+
+        const resp = await fetch('/api/compare', {
+            method: 'POST',
+            headers: { 'Content-Type': 'application/json' },
+            body: JSON.stringify({
+                sun_peak: sunPeak, load_base: loadBase, export_limit: expLimit, days: days,
+                pv_max: pvMax, batt_capacity: battCapacity,
+                soc_init: socInit, soc_min: socMin, soc_max: socMax,
+                max_charge: maxCharge, max_discharge: maxDischarge,
+            }),
+        });
+        const d = await resp.json();
+        document.getElementById('dayProgress').textContent = '';
+        const numDays = d.days || 1;
+
+        const algo = d.algorithm;
+        const ai = d.ai;
+
+        // Fill stats
+        function fmt(v) { return (v >= 0 ? '+' : '') + v.toFixed(2); }
+        function cls(v) { return v >= 0 ? 'positive' : 'negative'; }
+
+        const algoNet = algo.net_profit !== undefined ? algo.net_profit : algo.profit;
+        const aiNet = ai.net_profit !== undefined ? ai.net_profit : ai.profit;
+        const periodLabel = numDays === 1 ? '1 day' : numDays + ' days';
+        document.getElementById('compareTitle').textContent =
+            'Algorithm vs AI (DDPG) — ' + periodLabel + ' Comparison';
+
+        document.getElementById('cmpAlgoNetProfit').textContent = fmt(algoNet) + ' shekel';
+        document.getElementById('cmpAlgoNetProfit').className = 'value ' + cls(algoNet);
+        document.getElementById('cmpAlgoExportRev').textContent = '+' + algo.export_revenue.toFixed(2) + ' shekel';
+        document.getElementById('cmpAlgoExportRev').className = 'value positive';
+        document.getElementById('cmpAlgoImportCost').textContent = '-' + algo.import_cost.toFixed(2) + ' shekel';
+        document.getElementById('cmpAlgoImportCost').className = 'value negative';
+        document.getElementById('cmpAlgoBattCost').textContent = '-' + (algo.battery_cost || 0).toFixed(2) + ' shekel';
+        document.getElementById('cmpAlgoBattCost').className = 'value negative';
+        document.getElementById('cmpAlgoExportKwh').textContent = algo.export_kwh.toFixed(1) + ' kWh';
+        document.getElementById('cmpAlgoImportKwh').textContent = algo.import_kwh.toFixed(1) + ' kWh';
+        document.getElementById('cmpAlgoSOC').textContent = algo.final_soc + '%';
+        document.getElementById('cmpAlgoViol').textContent = algo.violations;
+        document.getElementById('cmpAlgoViol').className = 'value' + (algo.violations > 0 ? ' negative' : '');
+
+        document.getElementById('cmpAINetProfit').textContent = fmt(aiNet) + ' shekel';
+        document.getElementById('cmpAINetProfit').className = 'value ' + cls(aiNet);
+        document.getElementById('cmpAIExportRev').textContent = '+' + ai.export_revenue.toFixed(2) + ' shekel';
+        document.getElementById('cmpAIExportRev').className = 'value positive';
+        document.getElementById('cmpAIImportCost').textContent = '-' + ai.import_cost.toFixed(2) + ' shekel';
+        document.getElementById('cmpAIImportCost').className = 'value negative';
+        document.getElementById('cmpAIBattCost').textContent = '-' + (ai.battery_cost || 0).toFixed(2) + ' shekel';
+        document.getElementById('cmpAIBattCost').className = 'value negative';
+        document.getElementById('cmpAIExportKwh').textContent = ai.export_kwh.toFixed(1) + ' kWh';
+        document.getElementById('cmpAIImportKwh').textContent = ai.import_kwh.toFixed(1) + ' kWh';
+        document.getElementById('cmpAISOC').textContent = ai.final_soc + '%';
+        document.getElementById('cmpAIViol').textContent = ai.violations;
+        document.getElementById('cmpAIViol').className = 'value' + (ai.violations > 0 ? ' negative' : '');
+
+        // Winner banner (based on net profit)
+        const diff = aiNet - algoNet;
+        const winnerEl = document.getElementById('compareWinner');
+        const cardAlgo = document.getElementById('cardAlgo');
+        const cardAI = document.getElementById('cardAI');
+        cardAlgo.classList.remove('winner');
+        cardAI.classList.remove('winner');
+
+        if (aiNet > algoNet) {
+            winnerEl.textContent = 'AI wins by ' + diff.toFixed(2) + ' shekel/' + periodLabel + ' (net)';
+            winnerEl.style.background = 'rgba(16,185,129,0.15)';
+            winnerEl.style.color = '#10b981';
+            cardAI.classList.add('winner');
+        } else if (algoNet > aiNet) {
+            winnerEl.textContent = 'Algorithm wins by ' + (-diff).toFixed(2) + ' shekel/' + periodLabel + ' (net)';
+            winnerEl.style.background = 'rgba(245,158,11,0.15)';
+            winnerEl.style.color = '#f59e0b';
+            cardAlgo.classList.add('winner');
+        } else {
+            winnerEl.textContent = 'Tie!';
+            winnerEl.style.background = 'rgba(148,163,184,0.15)';
+            winnerEl.style.color = '#94a3b8';
+        }
+
+        // Charts: overlay both on same axes
+        destroyCompareCharts();
+        const multiDay = numDays > 1;
+        const labels = algo.history.time.map(t => formatTime(t, multiDay));
+
+        compareGridChart = new Chart(document.getElementById('chartCompareGrid'), {
+            type: 'line',
+            data: {
+                labels: labels,
+                datasets: [
+                    ds('Algorithm Grid', '#f59e0b', null),
+                    ds('AI Grid', '#10b981', null),
+                    ds('Export Limit', '#f97316', null, true),
+                ]
+            },
+            options: baseOpts('Grid Power — Algorithm vs AI', 'kW', undefined, undefined, true),
+        });
+        compareGridChart.data.datasets[0].data = algo.history.grid;
+        compareGridChart.data.datasets[1].data = ai.history.grid;
+        compareGridChart.data.datasets[2].data = algo.history.export_limit;
+        compareGridChart.update();
+
+        compareBatteryChart = new Chart(document.getElementById('chartCompareBattery'), {
+            type: 'line',
+            data: {
+                labels: labels,
+                datasets: [
+                    ds('Algorithm Battery', '#f59e0b', null),
+                    ds('AI Battery', '#10b981', null),
+                ]
+            },
+            options: baseOpts('Battery AC Power — Algorithm vs AI', 'kW', undefined, undefined, true),
+        });
+        compareBatteryChart.data.datasets[0].data = algo.history.battery;
+        compareBatteryChart.data.datasets[1].data = ai.history.battery;
+        compareBatteryChart.update();
+
+        comparePVLoadChart = new Chart(document.getElementById('chartComparePVLoad'), {
+            type: 'line',
+            data: {
+                labels: labels,
+                datasets: [
+                    ds('PV Output', '#f59e0b', 'rgba(245,158,11,0.08)'),
+                    ds('Load', '#ef4444', 'rgba(239,68,68,0.08)'),
+                ]
+            },
+            options: baseOpts('PV Output & Load (shared)', 'kW', 0, undefined, true),
+        });
+        comparePVLoadChart.data.datasets[0].data = algo.history.pv;
+        comparePVLoadChart.data.datasets[1].data = algo.history.load;
+        comparePVLoadChart.update();
+
+        compareSOCChart = new Chart(document.getElementById('chartCompareSOC'), {
+            type: 'line',
+            data: {
+                labels: labels,
+                datasets: [
+                    ds('Algorithm SOC', '#f59e0b', 'rgba(245,158,11,0.08)'),
+                    ds('AI SOC', '#10b981', 'rgba(16,185,129,0.08)'),
+                ]
+            },
+            options: baseOpts('Battery SOC — Algorithm vs AI', '%', 0, 100, true),
+        });
+        compareSOCChart.data.datasets[0].data = algo.history.soc;
+        compareSOCChart.data.datasets[1].data = ai.history.soc;
+        compareSOCChart.update();
+
+        compareLoadChart = new Chart(document.getElementById('chartCompareLoad'), {
+            type: 'line',
+            data: {
+                labels: labels,
+                datasets: [
+                    ds('Load', '#ef4444', 'rgba(239,68,68,0.08)'),
+                ]
+            },
+            options: baseOpts('Load Profile', 'kW', 0, undefined, false),
+        });
+        compareLoadChart.data.datasets[0].data = algo.history.load;
+        compareLoadChart.update();
+
+        compareProfitChart = new Chart(document.getElementById('chartCompareProfit'), {
+            type: 'line',
+            data: {
+                labels: labels,
+                datasets: [
+                    ds('Algorithm Net Profit', '#f59e0b', 'rgba(245,158,11,0.08)'),
+                    ds('AI Net Profit', '#10b981', 'rgba(16,185,129,0.08)'),
+                ]
+            },
+            options: baseOpts('Cumulative Net Profit — Algorithm vs AI', 'shekel', undefined, undefined, true),
+        });
+        compareProfitChart.data.datasets[0].data = algo.history.profit;
+        compareProfitChart.data.datasets[1].data = ai.history.profit;
+        compareProfitChart.update();
+
+        document.getElementById('comparePanel').style.display = 'block';
+        document.getElementById('comparePanel').scrollIntoView({ behavior: 'smooth' });
+    }
+</script>
+</body>
+</html>

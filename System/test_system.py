@@ -1,8 +1,8 @@
 import pytest
-from pv_device import PVDevice
-from storage_device import StorageDevice
-from meter_device import MeterDevice
-from system import System
+from PvDevice.pv_device import PVDevice
+from StorageDevice.storage_device import StorageDevice
+from MeterDevice.meter_device import MeterDevice
+from System.system import System
 
 
 def make_system():
