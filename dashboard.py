@@ -16,7 +16,9 @@ from AIController.reward import (
     EXPORT_PRICE as DEFAULT_EXPORT_PRICE,
     IMPORT_PRICE as DEFAULT_IMPORT_PRICE,
     CYCLING_COST as DEFAULT_CYCLING_COST,
-    BATTERY_COST_PER_KWH, BATTERY_LIFECYCLE_CYCLES,
+    BATTERY_CAPACITY_KWH as DEFAULT_BATT_CAPACITY,
+    BATTERY_PRICE as DEFAULT_BATT_PRICE,
+    BATTERY_LIFECYCLE_CYCLES as DEFAULT_BATT_CYCLES,
 )
 from AIController.rule_based_controller import rule_based_step
 
@@ -47,7 +49,7 @@ else:
 def create_system():
     pv = PVDevice(pv_max_kw=200)
     storage = StorageDevice(
-        capacity_kwh=500, soc_init=50, soc_min=20, soc_max=90,
+        capacity_kwh=102.4, soc_init=50, soc_min=20, soc_max=90,
         max_charge_kw=20, max_discharge_kw=20
     )
     meter = MeterDevice()
@@ -60,10 +62,13 @@ cumulative_profit = 0.0
 cumulative_battery_cost = 0.0
 export_limit = 50.0  # default export limit kW
 
-# ── Configurable prices ──────────────────────────────
+# ── Configurable prices & battery lifecycle ──────────
 export_price = DEFAULT_EXPORT_PRICE   # 0.48 shekel/kWh
 import_price = DEFAULT_IMPORT_PRICE   # 0.64 shekel/kWh
-cycling_cost = DEFAULT_CYCLING_COST   # 0.05 shekel/kWh
+cycling_cost = DEFAULT_CYCLING_COST   # derived from lifecycle
+batt_price = DEFAULT_BATT_PRICE       # 150000 shekel
+batt_capacity_kwh = DEFAULT_BATT_CAPACITY  # 102.4 kWh
+batt_cycles = DEFAULT_BATT_CYCLES     # 6500 cycles
 history = {
     "time": [], "grid": [], "pv": [], "battery": [], "load": [], "soc": [],
     "profit": [], "export_limit": [],
@@ -280,17 +285,30 @@ def set_export_limit_api():
 @app.route("/api/set_prices", methods=["POST"])
 def set_prices_api():
     global export_price, import_price, cycling_cost
+    global batt_price, batt_capacity_kwh, batt_cycles
     data = request.get_json(force=True, silent=True) or {}
     if "export_price" in data:
         export_price = float(data["export_price"])
     if "import_price" in data:
         import_price = float(data["import_price"])
-    if "cycling_cost" in data:
+    # Battery lifecycle params — recalculate cycling cost if any provided
+    if "batt_price" in data:
+        batt_price = float(data["batt_price"])
+    if "batt_capacity_kwh" in data:
+        batt_capacity_kwh = float(data["batt_capacity_kwh"])
+    if "batt_cycles" in data:
+        batt_cycles = int(data["batt_cycles"])
+    if any(k in data for k in ("batt_price", "batt_capacity_kwh", "batt_cycles")):
+        cycling_cost = batt_price / (batt_cycles * batt_capacity_kwh * 2)
+    elif "cycling_cost" in data:
         cycling_cost = float(data["cycling_cost"])
     return jsonify({
         "export_price": export_price,
         "import_price": import_price,
-        "cycling_cost": cycling_cost,
+        "cycling_cost": round(cycling_cost, 6),
+        "batt_price": batt_price,
+        "batt_capacity_kwh": batt_capacity_kwh,
+        "batt_cycles": batt_cycles,
     })
 
 
@@ -336,7 +354,7 @@ def api_compare():
 
     # Configurable system params
     pv_max = float(data.get("pv_max", 200))
-    batt_capacity = float(data.get("batt_capacity", 500))
+    batt_capacity = float(data.get("batt_capacity", 102.4))
     soc_init = float(data.get("soc_init", 50))
     soc_min = float(data.get("soc_min", 20))
     soc_max = float(data.get("soc_max", 90))
@@ -465,6 +483,7 @@ def api_reset():
     global system, step_count, history, day_sim_active, day_sim_step
     global cumulative_profit, cumulative_battery_cost, export_limit, control_mode
     global export_price, import_price, cycling_cost
+    global batt_price, batt_capacity_kwh, batt_cycles
     system = create_system()
     step_count = 0
     cumulative_profit = 0.0
@@ -475,6 +494,9 @@ def api_reset():
     control_mode = "manual"
     export_price = DEFAULT_EXPORT_PRICE
     import_price = DEFAULT_IMPORT_PRICE
+    batt_price = DEFAULT_BATT_PRICE
+    batt_capacity_kwh = DEFAULT_BATT_CAPACITY
+    batt_cycles = DEFAULT_BATT_CYCLES
     cycling_cost = DEFAULT_CYCLING_COST
     history = {
         "time": [], "grid": [], "pv": [], "battery": [], "load": [], "soc": [],

@@ -18,7 +18,7 @@ DT_SECONDS = 900
 def create_system(soc_init=50):
     pv = PVDevice(pv_max_kw=200)
     storage = StorageDevice(
-        capacity_kwh=500, soc_init=soc_init, soc_min=20, soc_max=90,
+        capacity_kwh=102.4, soc_init=soc_init, soc_min=20, soc_max=90,
         max_charge_kw=20, max_discharge_kw=20
     )
     meter = MeterDevice()

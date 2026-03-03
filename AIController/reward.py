@@ -17,20 +17,21 @@ Five components:
 
 Export price: 0.48 shekel/kWh
 Import price: 0.64 shekel/kWh
-Battery lifecycle: 500 shekel/kWh capacity, 5000 cycles → 0.05 shekel/kWh throughput
+Battery: 102.4 kWh, 150,000 shekel, 6500 cycles → 0.1127 shekel/kWh throughput
 Export bonus:  0.5 shekel per kW of violation reduced (marginal)
 Export penalty: 5.0 shekel per kW of AVOIDABLE violation
-Self-consumption: EXPORT_PRICE + CYCLING_COST = 0.53 (break-even shaping)
+Self-consumption: EXPORT_PRICE + CYCLING_COST (break-even shaping)
 """
 
 EXPORT_PRICE = 0.48   # shekel/kWh
 IMPORT_PRICE = 0.64   # shekel/kWh
-BATTERY_COST_PER_KWH = 500       # shekel per kWh of battery capacity (replacement cost)
-BATTERY_LIFECYCLE_CYCLES = 5000   # rated full charge-discharge cycles
-CYCLING_COST = BATTERY_COST_PER_KWH / (BATTERY_LIFECYCLE_CYCLES * 2)  # = 0.05 shekel/kWh
+BATTERY_CAPACITY_KWH = 102.4     # kWh total capacity
+BATTERY_PRICE = 150000           # shekel total battery cost
+BATTERY_LIFECYCLE_CYCLES = 6500  # rated full charge-discharge cycles
+CYCLING_COST = BATTERY_PRICE / (BATTERY_LIFECYCLE_CYCLES * BATTERY_CAPACITY_KWH * 2)  # ≈ 0.1127 shekel/kWh
 EXPORT_BONUS = 0.5    # marginal reward per kW of violation reduced
 EXPORT_PENALTY = 5.0  # penalty per kW of avoidable violation
-SELF_CONSUMPTION = EXPORT_PRICE + CYCLING_COST  # break-even shaping: 0.48 + 0.05 = 0.53
+SELF_CONSUMPTION = EXPORT_PRICE + CYCLING_COST  # break-even shaping
 MAX_CHARGE_KW = 20.0  # battery max charge capacity
 DT_HOURS = 0.25       # 15-minute timestep
 

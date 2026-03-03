@@ -477,6 +477,72 @@
             border-radius: 10px;
             margin-bottom: 16px;
         }
+
+        /* --- Description / info sections --- */
+        .info-section {
+            background: linear-gradient(135deg, #131827, #1a2035);
+            border: 1px solid #1e293b;
+            border-radius: 14px;
+            padding: 20px 24px;
+            margin-bottom: 16px;
+            color: #94a3b8;
+            font-size: 0.82rem;
+            line-height: 1.7;
+        }
+        .info-section h2 {
+            color: #e2e8f0;
+            font-size: 1rem;
+            margin: 0 0 8px 0;
+        }
+        .info-section h3 {
+            color: #cbd5e1;
+            font-size: 0.88rem;
+            margin: 14px 0 4px 0;
+        }
+        .info-section p {
+            margin: 4px 0;
+        }
+        .info-section .highlight {
+            color: #e2e8f0;
+            font-weight: 600;
+        }
+        .mode-desc {
+            display: none;
+            background: linear-gradient(135deg, #0f1625, #141c2e);
+            border: 1px solid #1e293b;
+            border-radius: 10px;
+            padding: 14px 18px;
+            margin-top: 10px;
+            color: #94a3b8;
+            font-size: 0.8rem;
+            line-height: 1.7;
+        }
+        .mode-desc.active {
+            display: block;
+        }
+        .mode-desc .mode-title {
+            color: #e2e8f0;
+            font-weight: 700;
+            font-size: 0.85rem;
+            margin-bottom: 4px;
+        }
+        .mode-desc ul {
+            margin: 4px 0 0 0;
+            padding-left: 18px;
+        }
+        .mode-desc li {
+            margin-bottom: 2px;
+        }
+        .compare-desc {
+            color: #94a3b8;
+            font-size: 0.8rem;
+            line-height: 1.7;
+            margin-bottom: 14px;
+            padding: 12px 16px;
+            background: rgba(59, 130, 246, 0.05);
+            border-radius: 8px;
+            border-left: 3px solid #3b82f6;
+        }
     </style>
 </head>
 <body>
@@ -490,6 +556,29 @@
         <button class="btn btn-danger" onclick="doReset()">Reset System</button>
     </div>
 </header>
+
+<!-- System Overview -->
+<details class="settings-section" style="margin-bottom:10px;">
+    <summary>About EMSAI</summary>
+    <div class="info-section" style="margin:0; border:none; border-radius:0; padding:14px 18px;">
+        <p>
+            <span class="highlight">EMSAI</span> (Energy Management System AI) is an intelligent controller that manages a solar PV + battery storage system
+            to maximize economic profit while respecting grid export limits.
+        </p>
+        <p>
+            The system runs in <span class="highlight">15-minute timesteps</span> (96 steps per day).
+            At each step, PV panels generate solar power, the building consumes a load, and the battery can charge or discharge.
+            Any surplus goes to the grid (export revenue at <span class="highlight">0.48 shekel/kWh</span>),
+            and any deficit is imported from the grid (import cost at <span class="highlight">0.64 shekel/kWh</span>).
+            Every kWh cycled through the battery costs <span class="highlight">0.1127 shekel</span> in wear.
+        </p>
+        <p>
+            The goal: store cheap solar energy during the day, discharge it when needed to avoid expensive imports,
+            and never exceed the grid export limit — all while minimizing battery wear.
+            Three control modes let you compare different strategies side by side.
+        </p>
+    </div>
+</details>
 
 <!-- Live status bar (moved to top for visibility) -->
 <div class="status-bar">
@@ -577,10 +666,39 @@
 <div class="controls">
     <!-- Mode + Export Limit -->
     <div class="ai-bar">
-        <div class="mode-selector">
-            <button class="mode-btn active-manual" id="modeManual" onclick="setMode('manual')">Manual</button>
-            <button class="mode-btn" id="modeAI" onclick="setMode('ai')">AI (DDPG)</button>
-            <button class="mode-btn" id="modeAlgo" onclick="setMode('algorithm')">Algorithm</button>
+        <div style="flex:1 1 auto;">
+            <div class="mode-selector">
+                <button class="mode-btn active-manual" id="modeManual" onclick="setMode('manual')">Manual</button>
+                <button class="mode-btn" id="modeAI" onclick="setMode('ai')">AI (DDPG)</button>
+                <button class="mode-btn" id="modeAlgo" onclick="setMode('algorithm')">Algorithm</button>
+            </div>
+            <!-- Mode descriptions (only one shown at a time) -->
+            <div class="mode-desc active" id="descManual">
+                <div class="mode-title">Manual Mode</div>
+                <p>You control everything. Set Sun Power, Load, and Battery Command using the sliders below.
+                   Useful for experimenting with specific scenarios and understanding the system physics.</p>
+            </div>
+            <div class="mode-desc" id="descAI">
+                <div class="mode-title">AI Mode — Deep Deterministic Policy Gradient (DDPG)</div>
+                <p>A neural network trained with reinforcement learning decides the battery action at each step.
+                   The AI observes 8 inputs: PV power, load, SOC, charge/discharge efficiency, time-of-day (sin/cos), and the export limit.</p>
+                <ul>
+                    <li><strong>Actor network</strong> (8 &rarr; 256 &rarr; 256 &rarr; 1) outputs a continuous battery command from -20 to +20 kW</li>
+                    <li><strong>Critic network</strong> (9 &rarr; 256 &rarr; 256 &rarr; 1) estimates the expected future profit of each action</li>
+                    <li>Trained over thousands of simulated days using a 5-component reward: marginal economic value, export compliance bonus, avoidable-violation penalty, cycling cost, and a self-consumption shaping reward</li>
+                    <li>The self-consumption bonus (0.53 shekel/kWh) bridges the temporal credit gap — charging costs now but saves money 50+ steps later when the stored energy avoids an expensive import</li>
+                </ul>
+            </div>
+            <div class="mode-desc" id="descAlgo">
+                <div class="mode-title">Algorithm Mode — Rule-Based Controller</div>
+                <p>A deterministic rule-based controller inspired by commercial SolarEdge-style EMS. No learning — pure logic:</p>
+                <ul>
+                    <li><strong>When PV surplus exists</strong> (PV &gt; Load): charge the battery first, export the rest. Storing 1 kWh saves 0.64 (avoided import) vs losing 0.48 (lost export) minus 0.05 cycling = net +0.11 shekel profit</li>
+                    <li><strong>When load exceeds PV</strong> (deficit): discharge the battery to cover the gap, reducing grid imports</li>
+                    <li>Always respects SOC limits (20%-90%) and charge/discharge rate (20 kW max)</li>
+                    <li>PV curtailment ensures grid export never exceeds the limit: PV_limit = export_limit + load + charge_power</li>
+                </ul>
+            </div>
         </div>
         <div class="slider-group" style="margin:0; flex: 0 0 auto;">
             <label>Export Limit</label>
@@ -672,28 +790,74 @@
 
 <!-- Pricing (collapsible) -->
 <details class="settings-section">
-    <summary>Pricing</summary>
+    <summary>Pricing &amp; Battery Lifecycle</summary>
     <div class="settings-body">
-        <div class="config-grid" style="margin-bottom:12px;">
+        <!-- Energy Prices -->
+        <div class="panel-title" style="margin-top:0; margin-bottom:8px;">Energy Prices</div>
+        <div class="config-grid" style="margin-bottom:16px;">
             <div class="config-field">
                 <label>Export Price</label>
-                <input type="number" id="exportPriceInput" value="0.48" min="0" max="5" step="0.01">
+                <input type="number" id="exportPriceInput" value="0.48" min="0" max="5" step="0.01" oninput="onPriceChange()">
                 <div class="unit">shekel/kWh</div>
             </div>
             <div class="config-field">
                 <label>Import Price</label>
-                <input type="number" id="importPriceInput" value="0.64" min="0" max="5" step="0.01">
+                <input type="number" id="importPriceInput" value="0.64" min="0" max="5" step="0.01" oninput="onPriceChange()">
                 <div class="unit">shekel/kWh</div>
-            </div>
-            <div class="config-field">
-                <label>Cycling Cost</label>
-                <input type="number" id="cyclingCostInput" value="0.05" min="0" max="1" step="0.001">
-                <div class="unit">shekel/kWh</div>
-            </div>
-            <div class="config-field" style="display:flex; align-items:flex-end;">
-                <button class="btn btn-primary" onclick="updatePrices()" style="width:100%; padding:8px 16px;">Apply Prices</button>
             </div>
         </div>
+
+        <!-- Battery Lifecycle -->
+        <div class="panel-title" style="margin-bottom:8px;">Battery Lifecycle</div>
+        <div class="config-grid" style="margin-bottom:12px;">
+            <div class="config-field">
+                <label>Battery Price</label>
+                <input type="number" id="battPriceInput" value="150000" min="0" max="1000000" step="100" oninput="onPriceChange()">
+                <div class="unit">shekel</div>
+            </div>
+            <div class="config-field">
+                <label>Battery Capacity</label>
+                <input type="number" id="battCapInput" value="102.4" min="1" max="5000" step="0.1" oninput="onPriceChange()">
+                <div class="unit">kWh</div>
+            </div>
+            <div class="config-field">
+                <label>Lifecycle Cycles</label>
+                <input type="number" id="battCyclesInput" value="6500" min="100" max="20000" step="100" oninput="onPriceChange()">
+                <div class="unit">cycles</div>
+            </div>
+        </div>
+
+        <!-- Live cost breakdown card -->
+        <div id="costBreakdown" style="background:linear-gradient(135deg,#0f1625,#141c2e); border:1px solid #1e293b; border-radius:10px; padding:14px 18px; margin-bottom:12px;">
+            <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:10px;">
+                <span style="color:#94a3b8; font-size:0.8rem;">Cycling Cost per kWh</span>
+                <span id="cyclingCostDisplay" style="color:#38bdf8; font-size:1.2rem; font-weight:700;">0.1127 shekel</span>
+            </div>
+            <div style="font-family:monospace; font-size:0.75rem; color:#64748b; line-height:1.8; padding:8px 12px; background:rgba(0,0,0,0.2); border-radius:6px;">
+                <div id="costFormula" style="color:#cbd5e1;"></div>
+                <div style="border-top:1px solid #1e293b; margin:6px 0;"></div>
+                <div style="display:flex; justify-content:space-between;">
+                    <span>Total throughput over lifetime</span>
+                    <span id="costThroughput" style="color:#94a3b8;"></span>
+                </div>
+                <div style="display:flex; justify-content:space-between;">
+                    <span>Cost per kWh charged/discharged</span>
+                    <span id="costPerKwh" style="color:#38bdf8; font-weight:700;"></span>
+                </div>
+                <div style="display:flex; justify-content:space-between;">
+                    <span>Cost per full cycle</span>
+                    <span id="costPerCycle" style="color:#f59e0b; font-weight:700;"></span>
+                </div>
+                <div style="border-top:1px solid #1e293b; margin:6px 0;"></div>
+                <div style="display:flex; justify-content:space-between;">
+                    <span>Profit margin (import - export - 2&times;cycling)</span>
+                    <span id="costMargin" style="font-weight:700;"></span>
+                </div>
+            </div>
+            <input type="hidden" id="cyclingCostInput" value="0.1127">
+        </div>
+
+        <button class="btn btn-primary" onclick="applyPrices()" style="width:100%; padding:10px 16px;">Apply All Prices</button>
     </div>
 </details>
 
@@ -701,6 +865,14 @@
 <details class="settings-section">
     <summary>AI vs Algorithm Comparison</summary>
     <div class="settings-body">
+        <div class="compare-desc">
+            <strong>How Compare works:</strong> Both controllers (AI and Algorithm) run on the exact same day — same PV curve, same load profile,
+            same random seed — so the only difference is how each one manages the battery.
+            PV follows a realistic bell curve peaking at solar noon, and load varies with random noise.
+            After the simulation, you see side-by-side: net profit (export revenue - import cost - battery wear),
+            energy flows, SOC trajectory, and export limit violations.
+            This is a fair apples-to-apples test of decision-making quality.
+        </div>
         <div class="config-grid" style="margin-bottom:14px;">
             <div class="config-field">
                 <label>Days</label>
@@ -731,7 +903,7 @@
             </div>
             <div class="config-field">
                 <label>Battery Capacity</label>
-                <input type="number" id="cmpBattCapacity" value="500" min="1" max="5000">
+                <input type="number" id="cmpBattCapacity" value="102.4" min="1" max="5000">
                 <div class="unit">kWh</div>
             </div>
             <div class="config-field">
@@ -887,6 +1059,11 @@
             document.getElementById('infoRewardWrap').style.display = 'none';
             document.getElementById('infoStrategyWrap').style.display = '';
         }
+
+        // Toggle mode descriptions
+        document.getElementById('descManual').classList.toggle('active', controlMode === 'manual');
+        document.getElementById('descAI').classList.toggle('active', controlMode === 'ai');
+        document.getElementById('descAlgo').classList.toggle('active', controlMode === 'algorithm');
     }
 
     // ============================================================
@@ -905,18 +1082,61 @@
     // ============================================================
     // Prices
     // ============================================================
-    async function updatePrices() {
+    function onPriceChange() {
+        // Live-update the cost breakdown card whenever any input changes
+        const price = parseFloat(document.getElementById('battPriceInput').value) || 0;
+        const cap = parseFloat(document.getElementById('battCapInput').value) || 1;
+        const cycles = parseInt(document.getElementById('battCyclesInput').value) || 1;
+        const expPrice = parseFloat(document.getElementById('exportPriceInput').value) || 0;
+        const impPrice = parseFloat(document.getElementById('importPriceInput').value) || 0;
+
+        const totalThroughput = cycles * cap * 2;
+        const cc = price / totalThroughput;
+
+        document.getElementById('cyclingCostInput').value = cc.toFixed(4);
+        document.getElementById('cyclingCostDisplay').textContent = cc.toFixed(4) + ' shekel';
+
+        document.getElementById('costFormula').innerHTML =
+            '<span style="color:#94a3b8">' + price.toLocaleString() + '</span>' +
+            ' <span style="color:#475569">/</span> ' +
+            '(<span style="color:#94a3b8">' + cycles.toLocaleString() + '</span>' +
+            ' <span style="color:#475569">&times;</span> ' +
+            '<span style="color:#94a3b8">' + cap + '</span>' +
+            ' <span style="color:#475569">&times; 2</span>)' +
+            ' = <span style="color:#38bdf8; font-weight:700">' + cc.toFixed(4) + '</span>';
+
+        document.getElementById('costThroughput').textContent = Math.round(totalThroughput).toLocaleString() + ' kWh';
+        document.getElementById('costPerKwh').textContent = cc.toFixed(4) + ' shekel/kWh';
+
+        const costPerCycle = price / cycles;
+        document.getElementById('costPerCycle').textContent = '₪' + costPerCycle.toFixed(2) + ' / cycle';
+
+        const margin = impPrice - expPrice - (2 * cc);
+        const marginEl = document.getElementById('costMargin');
+        marginEl.textContent = (margin >= 0 ? '+' : '') + margin.toFixed(4) + ' shekel/kWh';
+        marginEl.style.color = margin > 0 ? '#4ade80' : '#f87171';
+    }
+
+    function applyPrices() {
+        const price = parseFloat(document.getElementById('battPriceInput').value) || 150000;
+        const cap = parseFloat(document.getElementById('battCapInput').value) || 102.4;
+        const cycles = parseInt(document.getElementById('battCyclesInput').value) || 6500;
         const data = {
             export_price: parseFloat(document.getElementById('exportPriceInput').value) || 0.48,
             import_price: parseFloat(document.getElementById('importPriceInput').value) || 0.64,
-            cycling_cost: parseFloat(document.getElementById('cyclingCostInput').value) || 0.05,
+            batt_price: price,
+            batt_capacity_kwh: cap,
+            batt_cycles: cycles,
         };
-        await fetch('/api/set_prices', {
+        fetch('/api/set_prices', {
             method: 'POST',
             headers: { 'Content-Type': 'application/json' },
             body: JSON.stringify(data),
         });
     }
+
+    // Initialize the cost breakdown on page load
+    setTimeout(onPriceChange, 100);
 
     // ============================================================
     // Chart helpers
@@ -1354,7 +1574,7 @@
         const expLimit = parseFloat(document.getElementById('cmpExportLimit').value) || 50;
 
         const pvMax = parseFloat(document.getElementById('cmpPvMax').value) || 200;
-        const battCapacity = parseFloat(document.getElementById('cmpBattCapacity').value) || 500;
+        const battCapacity = parseFloat(document.getElementById('cmpBattCapacity').value) || 102.4;
         const socInit = parseFloat(document.getElementById('cmpSocInit').value) || 50;
         const socMin = parseFloat(document.getElementById('cmpSocMin').value) || 20;
         const socMax = parseFloat(document.getElementById('cmpSocMax').value) || 90;
