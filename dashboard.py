@@ -21,6 +21,7 @@ from AIController.reward import (
     BATTERY_LIFECYCLE_CYCLES as DEFAULT_BATT_CYCLES,
 )
 from AIController.rule_based_controller import rule_based_step
+from ChatBot.chat import ChatEngine
 
 app = Flask(__name__)
 
@@ -43,6 +44,9 @@ elif os.path.exists(MODEL_LATEST):
     print(f"Loaded AI model: {MODEL_LATEST}")
 else:
     print("No trained model found. AI will use random actions until trained.")
+
+# ── Chatbot ──────────────────────────────────────────
+chat_engine = ChatEngine()
 
 
 # ── System ────────────────────────────────────────────
@@ -503,6 +507,37 @@ def api_reset():
         "profit": [], "export_limit": [],
     }
     return jsonify({"status": "ok"})
+
+
+@app.route("/api/chat", methods=["POST"])
+def api_chat():
+    """NLP chatbot endpoint. Returns response with current system data."""
+    data = request.get_json(force=True, silent=True) or {}
+    message = data.get("message", "").strip()
+
+    if not message:
+        return jsonify({"response": "Please type a question.", "intent": None, "confidence": 0.0})
+
+    st = system.status()
+    system_data = {
+        "export_kw": st["export_kw"],
+        "pv_kw": st["pv_kw"],
+        "battery_kw": st["battery_kw"],
+        "soc": st["soc"],
+        "load_kw": st["load_kw"],
+        "cumulative_profit": cumulative_profit,
+        "cumulative_battery_cost": cumulative_battery_cost,
+        "net_profit": cumulative_profit - cumulative_battery_cost,
+        "control_mode": control_mode,
+        "export_limit": export_limit,
+        "export_price": export_price,
+        "import_price": import_price,
+        "cycling_cost": cycling_cost,
+        "step_count": step_count,
+    }
+
+    result = chat_engine.get_response(message, system_data)
+    return jsonify(result)
 
 
 if __name__ == "__main__":

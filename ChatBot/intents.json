@@ -1,0 +1,172 @@
+{
+  "intents": [
+    {
+      "tag": "greeting",
+      "patterns": [
+        "hi", "hello", "hey", "good morning", "good afternoon",
+        "what's up", "how are you", "greetings", "hi there",
+        "hello there", "good evening"
+      ]
+    },
+    {
+      "tag": "help",
+      "patterns": [
+        "help", "what can you do", "what can I ask",
+        "what do you know", "commands", "options",
+        "what questions can I ask", "how to use",
+        "what are your capabilities", "what can you tell me",
+        "what topics do you cover", "show me what you can do"
+      ]
+    },
+    {
+      "tag": "export",
+      "patterns": [
+        "what is the export", "how much are we exporting",
+        "current grid export", "what is the export of the system",
+        "grid export power", "how much power goes to grid",
+        "show me the export", "export value", "what are we feeding to grid",
+        "how much do we export", "grid feed in", "export kw",
+        "what is being exported", "current export level",
+        "tell me the export power"
+      ]
+    },
+    {
+      "tag": "import",
+      "patterns": [
+        "what is the import", "how much are we importing",
+        "current grid import", "grid import power",
+        "are we importing from grid", "how much do we import",
+        "import value", "what is being imported", "grid consumption",
+        "how much power from grid", "importing electricity",
+        "are we buying from grid", "import kw"
+      ]
+    },
+    {
+      "tag": "grid",
+      "patterns": [
+        "what is the grid power", "grid status", "grid kw",
+        "current grid", "grid value", "meter reading",
+        "what does the meter show", "grid meter",
+        "what is flowing to grid", "grid power flow",
+        "what is the grid doing", "show grid status"
+      ]
+    },
+    {
+      "tag": "soc",
+      "patterns": [
+        "what is the soc", "battery state of charge",
+        "how full is the battery", "battery level",
+        "soc level", "what is battery soc", "charge level",
+        "how charged is the battery", "battery percentage",
+        "current soc", "battery charge state", "how much energy in battery",
+        "what percent is the battery", "show me the soc"
+      ]
+    },
+    {
+      "tag": "battery_power",
+      "patterns": [
+        "what is the battery doing", "is the battery charging",
+        "is the battery discharging", "battery power",
+        "current battery power", "battery status",
+        "how much is the battery charging", "battery kw",
+        "what is battery charging at", "storage power",
+        "battery charge rate", "battery discharge rate",
+        "what is the battery power", "show battery status"
+      ]
+    },
+    {
+      "tag": "pv",
+      "patterns": [
+        "what is the pv output", "solar power", "pv generation",
+        "how much solar", "current pv", "pv kw", "solar output",
+        "photovoltaic output", "how much power from panels",
+        "sun power output", "solar generation", "pv production",
+        "how much energy from solar", "show pv output",
+        "what is the solar power"
+      ]
+    },
+    {
+      "tag": "load",
+      "patterns": [
+        "what is the load", "current load", "house consumption",
+        "building load", "how much power is being consumed",
+        "electricity consumption", "load kw", "demand",
+        "what is the demand", "power consumption", "how much load",
+        "current consumption", "energy usage", "show me the load",
+        "what is the house consuming"
+      ]
+    },
+    {
+      "tag": "profit",
+      "patterns": [
+        "what is the profit", "cumulative profit", "total profit",
+        "how much money", "earnings", "revenue", "total earnings",
+        "how much have we earned", "grid revenue", "total revenue",
+        "cumulative earnings", "how much profit",
+        "show me the profit", "what is the total profit"
+      ]
+    },
+    {
+      "tag": "battery_cost",
+      "patterns": [
+        "what is the battery cost", "battery wear", "cycling cost",
+        "battery degradation cost", "how much battery wear",
+        "battery wear cost", "total battery cost",
+        "cumulative battery cost", "degradation cost",
+        "battery lifecycle cost", "how much wear on battery",
+        "show battery wear", "what is the battery degradation"
+      ]
+    },
+    {
+      "tag": "net_profit",
+      "patterns": [
+        "what is the net profit", "net earnings", "profit minus costs",
+        "total net profit", "profit after battery wear",
+        "how much net profit", "real profit", "actual profit",
+        "profit after costs", "bottom line", "final profit",
+        "show net profit", "what is the real profit"
+      ]
+    },
+    {
+      "tag": "mode",
+      "patterns": [
+        "what mode are we in", "current mode", "control mode",
+        "which mode", "what is the mode", "active mode",
+        "what controller is active", "are we in ai mode",
+        "is the algorithm running", "which control mode",
+        "show current mode", "what mode is the system in"
+      ]
+    },
+    {
+      "tag": "export_limit",
+      "patterns": [
+        "what is the export limit", "grid export limit",
+        "maximum export", "export cap", "export restriction",
+        "how much can we export", "max grid export",
+        "current export limit", "what is the limit",
+        "show export limit", "what is the maximum export allowed"
+      ]
+    },
+    {
+      "tag": "prices",
+      "patterns": [
+        "what are the prices", "export price", "import price",
+        "electricity prices", "current prices", "energy prices",
+        "how much per kwh", "price per kwh", "tariff",
+        "what is the export rate", "what is the import rate",
+        "show me the prices", "cost per kwh",
+        "what are the electricity rates"
+      ]
+    },
+    {
+      "tag": "hour",
+      "patterns": [
+        "what time is it", "current hour", "what hour",
+        "simulation time", "what step are we on",
+        "how many steps", "current step", "time of day",
+        "what is the current time", "simulation hour",
+        "show current time", "what step number"
+      ]
+    }
+  ]
+}
