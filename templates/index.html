@@ -533,6 +533,51 @@
         .mode-desc li {
             margin-bottom: 2px;
         }
+        /* --- Scenario presets --- */
+        .scenario-presets {
+            margin-bottom: 16px;
+        }
+        .scenario-presets .presets-title {
+            font-size: 0.82rem;
+            font-weight: 700;
+            color: #94a3b8;
+            margin-bottom: 8px;
+            text-transform: uppercase;
+            letter-spacing: 0.05em;
+        }
+        .preset-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fill, minmax(200px, 1fr));
+            gap: 8px;
+        }
+        .preset-btn {
+            background: #0f172a;
+            border: 1px solid #1e293b;
+            border-radius: 8px;
+            padding: 10px 14px;
+            cursor: pointer;
+            text-align: left;
+            transition: all 0.15s;
+            color: #e2e8f0;
+        }
+        .preset-btn:hover {
+            border-color: #38bdf8;
+            background: rgba(56, 189, 248, 0.05);
+            transform: translateY(-1px);
+            box-shadow: 0 4px 12px rgba(0,0,0,0.2);
+        }
+        .preset-btn .preset-name {
+            font-size: 0.82rem;
+            font-weight: 700;
+            margin-bottom: 3px;
+            color: #f8fafc;
+        }
+        .preset-btn .preset-desc {
+            font-size: 0.72rem;
+            color: #64748b;
+            line-height: 1.4;
+        }
+
         .compare-desc {
             color: #94a3b8;
             font-size: 0.8rem;
@@ -608,7 +653,7 @@
     </div>
     <div class="status-item">
         <div class="lbl">Export Limit</div>
-        <div class="val" style="color:#f97316" id="statusExportLimit">10 kW</div>
+        <div class="val" style="color:#f97316" id="statusExportLimit">100 kW</div>
     </div>
     <div class="status-item">
         <div class="lbl">Battery Wear</div>
@@ -683,7 +728,7 @@
                 <p>A neural network trained with reinforcement learning decides the battery action at each step.
                    The AI observes 8 inputs: PV power, load, SOC, charge/discharge efficiency, time-of-day (sin/cos), and the export limit.</p>
                 <ul>
-                    <li><strong>Actor network</strong> (8 &rarr; 256 &rarr; 256 &rarr; 1) outputs a continuous battery command from -20 to +20 kW</li>
+                    <li><strong>Actor network</strong> (8 &rarr; 256 &rarr; 256 &rarr; 1) outputs a continuous battery command from -25 to +25 kW</li>
                     <li><strong>Critic network</strong> (9 &rarr; 256 &rarr; 256 &rarr; 1) estimates the expected future profit of each action</li>
                     <li>Trained over thousands of simulated days using a 5-component reward: marginal economic value, export compliance bonus, avoidable-violation penalty, cycling cost, and a self-consumption shaping reward</li>
                     <li>The self-consumption bonus (0.53 shekel/kWh) bridges the temporal credit gap — charging costs now but saves money 50+ steps later when the stored energy avoids an expensive import</li>
@@ -695,7 +740,7 @@
                 <ul>
                     <li><strong>When PV surplus exists</strong> (PV &gt; Load): charge the battery first, export the rest. Storing 1 kWh saves 0.64 (avoided import) vs losing 0.48 (lost export) minus 0.05 cycling = net +0.11 shekel profit</li>
                     <li><strong>When load exceeds PV</strong> (deficit): discharge the battery to cover the gap, reducing grid imports</li>
-                    <li>Always respects SOC limits (20%-90%) and charge/discharge rate (20 kW max)</li>
+                    <li>Always respects SOC limits (20%-90%) and charge/discharge rate (25 kW max)</li>
                     <li>PV curtailment ensures grid export never exceeds the limit: PV_limit = export_limit + load + charge_power</li>
                 </ul>
             </div>
@@ -703,9 +748,9 @@
         <div class="slider-group" style="margin:0; flex: 0 0 auto;">
             <label>Export Limit</label>
             <div class="slider-row">
-                <input type="range" id="exportLimitSlider" min="0" max="50" step="1" value="10"
+                <input type="range" id="exportLimitSlider" min="0" max="200" step="1" value="100"
                        oninput="syncFromSlider('exportLimit'); sendExportLimit()">
-                <input type="number" id="exportLimitInput" min="0" max="50" step="1" value="10"
+                <input type="number" id="exportLimitInput" min="0" max="200" step="1" value="100"
                        oninput="syncFromInput('exportLimit'); sendExportLimit()">
                 <span class="slider-unit">kW</span>
             </div>
@@ -743,9 +788,9 @@
         <div class="slider-group" id="batteryGroup">
             <label>Battery Command (+ charge / - discharge)</label>
             <div class="slider-row">
-                <input type="range" id="batterySlider" min="-20" max="20" step="0.5" value="0"
+                <input type="range" id="batterySlider" min="-25" max="25" step="0.5" value="0"
                        oninput="syncFromSlider('battery')">
-                <input type="number" id="batteryInput" min="-20" max="20" step="0.5" value="0"
+                <input type="number" id="batteryInput" min="-25" max="25" step="0.5" value="0"
                        oninput="syncFromInput('battery')">
                 <span class="slider-unit">kW</span>
             </div>
@@ -890,7 +935,7 @@
             </div>
             <div class="config-field">
                 <label>Export Limit</label>
-                <input type="number" id="cmpExportLimit" value="50" min="0" max="200">
+                <input type="number" id="cmpExportLimit" value="100" min="0" max="200">
                 <div class="unit">kW</div>
             </div>
         </div>
@@ -923,15 +968,46 @@
             </div>
             <div class="config-field">
                 <label>Charge kW</label>
-                <input type="number" id="cmpMaxCharge" value="20" min="0" max="200">
+                <input type="number" id="cmpMaxCharge" value="25" min="0" max="200">
                 <div class="unit">kW</div>
             </div>
             <div class="config-field">
                 <label>Discharge kW</label>
-                <input type="number" id="cmpMaxDischarge" value="20" min="0" max="200">
+                <input type="number" id="cmpMaxDischarge" value="25" min="0" max="200">
                 <div class="unit">kW</div>
             </div>
         </div>
+        <!-- Scenario Presets -->
+        <div class="scenario-presets">
+            <div class="presets-title">Scenario Presets — Where AI Can Beat Algorithm</div>
+            <div class="preset-grid">
+                <button class="preset-btn" onclick="applyPreset('highSocSurplus')">
+                    <div class="preset-name">High SOC + Surplus</div>
+                    <div class="preset-desc">Battery nearly full, lots of sun. AI skips wasteful charging, exports instead.</div>
+                </button>
+                <button class="preset-btn" onclick="applyPreset('lowSocMorning')">
+                    <div class="preset-name">Low SOC + High Load</div>
+                    <div class="preset-desc">Low battery, heavy load. AI conserves for evening peak instead of discharging early.</div>
+                </button>
+                <button class="preset-btn" onclick="applyPreset('tightExport')">
+                    <div class="preset-name">Tight Export Limit</div>
+                    <div class="preset-desc">Very low export limit with high sun. AI does partial charge, algo over-charges.</div>
+                </button>
+                <button class="preset-btn" onclick="applyPreset('cloudyDay')">
+                    <div class="preset-name">Cloudy Day</div>
+                    <div class="preset-desc">Minimal sun, always deficit. AI spreads discharge over high-value periods.</div>
+                </button>
+                <button class="preset-btn" onclick="applyPreset('sunnyEasy')">
+                    <div class="preset-name">Sunny + Low Load</div>
+                    <div class="preset-desc">Easy day — big surplus, small load. Algorithm's greedy approach works well here.</div>
+                </button>
+                <button class="preset-btn" onclick="applyPreset('balanced')">
+                    <div class="preset-name">Balanced Day</div>
+                    <div class="preset-desc">Moderate sun and load. Close match — tests fine-grained decision quality.</div>
+                </button>
+            </div>
+        </div>
+
         <button class="btn btn-primary" onclick="runCompare()" style="width:100%; padding:12px; font-size:0.9rem;">Run Comparison</button>
     </div>
 </details>
@@ -1070,7 +1146,7 @@
     // Export limit
     // ============================================================
     async function sendExportLimit() {
-        const val = parseFloat(document.getElementById('exportLimitInput').value) || 10;
+        const val = parseFloat(document.getElementById('exportLimitInput').value) || 100;
         await fetch('/api/set_export_limit', {
             method: 'POST',
             headers: { 'Content-Type': 'application/json' },
@@ -1392,7 +1468,7 @@
 
     function updateStatus(st, data) {
         const grid = st.export_kw;
-        const limit = data ? data.export_limit : 10;
+        const limit = data ? data.export_limit : 100;
         const isViolation = grid > limit + 0.1;
 
         const gridEl = document.getElementById('statusGrid');
@@ -1567,11 +1643,69 @@
         if (compareProfitChart) { compareProfitChart.destroy(); compareProfitChart = null; }
     }
 
+    // --- Scenario Presets ---
+    const PRESETS = {
+        highSocSurplus: {
+            // High SOC + big surplus: AI should skip charging, export instead
+            days: 3, sunPeak: 160, loadBase: 15, exportLimit: 120,
+            pvMax: 200, battCapacity: 102.4, socInit: 80, socMin: 20, socMax: 90,
+            maxCharge: 25, maxDischarge: 25,
+        },
+        lowSocMorning: {
+            // Low SOC + heavy evening load: AI conserves battery for peak
+            days: 3, sunPeak: 80, loadBase: 45, exportLimit: 100,
+            pvMax: 200, battCapacity: 102.4, socInit: 30, socMin: 20, socMax: 90,
+            maxCharge: 25, maxDischarge: 25,
+        },
+        tightExport: {
+            // Very tight export limit with lots of sun
+            days: 3, sunPeak: 180, loadBase: 20, exportLimit: 30,
+            pvMax: 200, battCapacity: 102.4, socInit: 50, socMin: 20, socMax: 90,
+            maxCharge: 25, maxDischarge: 25,
+        },
+        cloudyDay: {
+            // Almost no sun, always deficit
+            days: 3, sunPeak: 25, loadBase: 40, exportLimit: 100,
+            pvMax: 200, battCapacity: 102.4, socInit: 70, socMin: 20, socMax: 90,
+            maxCharge: 25, maxDischarge: 25,
+        },
+        sunnyEasy: {
+            // Easy day — algo's sweet spot
+            days: 3, sunPeak: 150, loadBase: 15, exportLimit: 150,
+            pvMax: 200, battCapacity: 102.4, socInit: 50, socMin: 20, socMax: 90,
+            maxCharge: 25, maxDischarge: 25,
+        },
+        balanced: {
+            // Moderate everything
+            days: 7, sunPeak: 120, loadBase: 25, exportLimit: 100,
+            pvMax: 200, battCapacity: 102.4, socInit: 50, socMin: 20, socMax: 90,
+            maxCharge: 25, maxDischarge: 25,
+        },
+    };
+
+    function applyPreset(name) {
+        const p = PRESETS[name];
+        if (!p) return;
+        document.getElementById('compareDays').value = p.days;
+        document.getElementById('cmpSunPeak').value = p.sunPeak;
+        document.getElementById('cmpLoadBase').value = p.loadBase;
+        document.getElementById('cmpExportLimit').value = p.exportLimit;
+        document.getElementById('cmpPvMax').value = p.pvMax;
+        document.getElementById('cmpBattCapacity').value = p.battCapacity;
+        document.getElementById('cmpSocInit').value = p.socInit;
+        document.getElementById('cmpSocMin').value = p.socMin;
+        document.getElementById('cmpSocMax').value = p.socMax;
+        document.getElementById('cmpMaxCharge').value = p.maxCharge;
+        document.getElementById('cmpMaxDischarge').value = p.maxDischarge;
+        // Auto-run comparison
+        runCompare();
+    }
+
     async function runCompare() {
         const days = parseInt(document.getElementById('compareDays').value) || 7;
         const sunPeak = parseFloat(document.getElementById('cmpSunPeak').value) || 120;
         const loadBase = parseFloat(document.getElementById('cmpLoadBase').value) || 25;
-        const expLimit = parseFloat(document.getElementById('cmpExportLimit').value) || 50;
+        const expLimit = parseFloat(document.getElementById('cmpExportLimit').value) || 100;
 
         const pvMax = parseFloat(document.getElementById('cmpPvMax').value) || 200;
         const battCapacity = parseFloat(document.getElementById('cmpBattCapacity').value) || 102.4;

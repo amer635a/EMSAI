@@ -50,7 +50,7 @@ def create_system():
     pv = PVDevice(pv_max_kw=200)
     storage = StorageDevice(
         capacity_kwh=102.4, soc_init=50, soc_min=20, soc_max=90,
-        max_charge_kw=20, max_discharge_kw=20
+        max_charge_kw=25, max_discharge_kw=25
     )
     meter = MeterDevice()
     return System(pv, storage, meter)
@@ -60,7 +60,7 @@ system = create_system()
 step_count = 0
 cumulative_profit = 0.0
 cumulative_battery_cost = 0.0
-export_limit = 50.0  # default export limit kW
+export_limit = 100.0  # default export limit kW
 
 # ── Configurable prices & battery lifecycle ──────────
 export_price = DEFAULT_EXPORT_PRICE   # 0.48 shekel/kWh
@@ -154,9 +154,11 @@ def api_step():
     controller_info = None
 
     if control_mode == "ai":
-        state = build_state(sun, load, system.storage.soc, system.storage, hour, export_limit)
+        state = build_state(sun, load, system.storage.soc, system.storage, hour,
+                            export_limit, export_price, import_price, cycling_cost)
         raw_action = agent.select_action(state, explore=False)
-        batt_cmd = scale_action(raw_action)
+        batt_cmd = scale_action(raw_action, system.storage.max_charge_kw,
+                                system.storage.max_discharge_kw)
 
         pv_lim = pv_limit_for_compliance(batt_cmd, system.storage, load, export_limit)
         system.pv.update_sun(sun)
@@ -216,11 +218,10 @@ def api_step():
         }
 
     else:
-        # Manual mode
+        # Manual mode — no export limit enforcement, raw physics
         battery = float(data.get("battery", 0))
-        pv_lim = pv_limit_for_compliance(battery, system.storage, load, export_limit)
         system.pv.update_sun(sun)
-        system.pv.set_limit(min(200, pv_lim))
+        system.pv.set_limit(200)
         system.storage.set_power(battery)
         system.set_load(load)
         grid = system.step(dt_seconds=DT_SECONDS)
@@ -358,8 +359,8 @@ def api_compare():
     soc_init = float(data.get("soc_init", 50))
     soc_min = float(data.get("soc_min", 20))
     soc_max = float(data.get("soc_max", 90))
-    max_charge = float(data.get("max_charge", 20))
-    max_discharge = float(data.get("max_discharge", 20))
+    max_charge = float(data.get("max_charge", 25))
+    max_discharge = float(data.get("max_discharge", 25))
 
     def create_compare_system():
         pv = PVDevice(pv_max_kw=pv_max)
@@ -402,9 +403,10 @@ def api_compare():
             hour = (step % steps_per_day) * 0.25  # hour within day (0-24)
 
             if mode == "ai":
-                state = build_state(sun, load, sys.storage.soc, sys.storage, hour, exp_limit)
+                state = build_state(sun, load, sys.storage.soc, sys.storage, hour,
+                                    exp_limit, export_price, import_price, cycling_cost)
                 raw_action = agent.select_action(state, explore=False)
-                batt_cmd = scale_action(raw_action)
+                batt_cmd = scale_action(raw_action, max_charge, max_discharge)
                 pv_lim = pv_limit_for_compliance(batt_cmd, sys.storage, load, exp_limit)
             else:
                 sys.pv.update_sun(sun)
@@ -490,7 +492,7 @@ def api_reset():
     cumulative_battery_cost = 0.0
     day_sim_active = False
     day_sim_step = 0
-    export_limit = 50.0
+    export_limit = 100.0
     control_mode = "manual"
     export_price = DEFAULT_EXPORT_PRICE
     import_price = DEFAULT_IMPORT_PRICE

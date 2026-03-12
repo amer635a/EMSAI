@@ -1,0 +1,514 @@
+======================================================================
+DDPG v3 — Multi-Scenario + Zero-Violation Training
+======================================================================
+Device: cuda
+Actor: 401,409 params | Critic: 401,921 params
+State size: 13 (8 base + 5 economic)
+Scenarios: random charge/discharge, prices, capacity, export_limit
+Violation penalty: 50.0 shekel/kW per step
+
+──────────────────────────────────────────────────────────────────────
+Phase 1: Behavioral Cloning (12000 eps, 150 epochs)
+──────────────────────────────────────────────────────────────────────
+    BC data: 2000/12000 episodes
+    BC data: 4000/12000 episodes
+    BC data: 6000/12000 episodes
+    BC data: 8000/12000 episodes
+    BC data: 10000/12000 episodes
+    BC data: 12000/12000 episodes
+  1,152,000 state-action pairs
+  BC Epoch  10/150 | loss 0.002077
+  BC Epoch  20/150 | loss 0.001495
+  BC Epoch  30/150 | loss 0.001165
+  BC Epoch  40/150 | loss 0.000908
+  BC Epoch  50/150 | loss 0.000665
+  BC Epoch  60/150 | loss 0.000577
+  BC Epoch  70/150 | loss 0.000419
+  BC Epoch  80/150 | loss 0.000328
+  BC Epoch  90/150 | loss 0.000251
+  BC Epoch 100/150 | loss 0.000179
+  BC Epoch 110/150 | loss 0.000122
+  BC Epoch 120/150 | loss 0.000087
+  BC Epoch 130/150 | loss 0.000067
+  BC Epoch 140/150 | loss 0.000058
+  BC Epoch 150/150 | loss 0.000056
+  Best BC loss: 0.000056
+  BC EVAL | AI: -156.3 Algo: -158.3 | margin: +2.0 | win: 55% | violations: 0.0/ep | zero-viol: 100%
+
+──────────────────────────────────────────────────────────────────────
+Phase 2: Critic Warmup (5000 episodes)
+──────────────────────────────────────────────────────────────────────
+  Collecting 5000 episodes with BC actor...
+    Collected 1000/5000 episodes
+    Collected 2000/5000 episodes
+    Collected 3000/5000 episodes
+    Collected 4000/5000 episodes
+    Collected 5000/5000 episodes
+  Total transitions: 480,000
+  Loading into replay buffer...
+  Training critic for 480,000 steps...
+    Critic step 50,000/480,000
+    Critic step 100,000/480,000
+    Critic step 150,000/480,000
+    Critic step 200,000/480,000
+    Critic step 250,000/480,000
+    Critic step 300,000/480,000
+    Critic step 350,000/480,000
+    Critic step 400,000/480,000
+    Critic step 450,000/480,000
+  Critic warmup done. Buffer: 480,000
+
+──────────────────────────────────────────────────────────────────────
+Phase 3: BC-Regularized RL (15000 episodes)
+  First 500 eps: critic-only (no actor changes)
+  BC regularization: lambda 1.0->0.05 (decay 0.999)
+  noise: 0.008->0.002 | actor_lr: 5e-6 | actor_update: every 10
+  violation_penalty: 50.0/kW/step
+──────────────────────────────────────────────────────────────────────
+
+======================================================================
+STATUS UPDATE | Elapsed: 1h 41m | Episode: 1/15000
+  Best margin: +2.0/day | Noise: 0.0080
+  Buffer: 480,096 | Learn steps: 480,096
+  Current: margin +1.5 | win 55% | viol 0.0/ep | zero-viol 100%
+======================================================================
+
+Ep    10 [critic-only] | profit -315.51 | exp   202kWh imp   524kWh | viol  0 | noise 0.0079 | bc_lam 1.000
+Ep    20 [critic-only] | profit -296.53 | exp   176kWh imp   437kWh | viol  0 | noise 0.0078 | bc_lam 1.000
+Ep    30 [critic-only] | profit   89.01 | exp   662kWh imp   330kWh | viol  0 | noise 0.0078 | bc_lam 1.000
+Ep    40 [critic-only] | profit -207.34 | exp   172kWh imp   516kWh | viol  0 | noise 0.0077 | bc_lam 1.000
+Ep    50 [critic-only] | profit -149.83 | exp   826kWh imp   462kWh | viol  0 | noise 0.0076 | bc_lam 1.000
+  EVAL  | AI: -95.2 Algo: -96.1 | margin: +1.0 | win: 56% | viol: 0.0/ep | zero-viol: 99%
+Ep    60 [critic-only] | profit -515.89 | exp   345kWh imp   775kWh | viol 12 | noise 0.0076 | bc_lam 1.000
+Ep    70 [critic-only] | profit -132.73 | exp   428kWh imp   634kWh | viol  0 | noise 0.0075 | bc_lam 1.000
+Ep    80 [critic-only] | profit -424.84 | exp    62kWh imp   780kWh | viol  1 | noise 0.0074 | bc_lam 1.000
+Ep    90 [critic-only] | profit   22.79 | exp   573kWh imp   197kWh | viol  0 | noise 0.0073 | bc_lam 1.000
+Ep   100 [critic-only] | profit  227.25 | exp   765kWh imp    82kWh | viol  0 | noise 0.0073 | bc_lam 1.000
+  EVAL  | AI: -131.4 Algo: -132.0 | margin: +0.7 | win: 66% | viol: 0.1/ep | zero-viol: 98%
+Ep   110 [critic-only] | profit -170.22 | exp   316kWh imp   433kWh | viol  0 | noise 0.0072 | bc_lam 1.000
+Ep   120 [critic-only] | profit -234.90 | exp     1kWh imp   655kWh | viol  0 | noise 0.0071 | bc_lam 1.000
+Ep   130 [critic-only] | profit -272.35 | exp   446kWh imp   649kWh | viol  0 | noise 0.0071 | bc_lam 1.000
+Ep   140 [critic-only] | profit -203.78 | exp   518kWh imp   490kWh | viol  1 | noise 0.0070 | bc_lam 1.000
+Ep   150 [critic-only] | profit  281.38 | exp  1119kWh imp    56kWh | viol  4 | noise 0.0069 | bc_lam 1.000
+  EVAL  | AI: -191.0 Algo: -191.6 | margin: +0.7 | win: 53% | viol: 0.1/ep | zero-viol: 98%
+Ep   160 [critic-only] | profit  -38.43 | exp   409kWh imp   412kWh | viol  0 | noise 0.0069 | bc_lam 1.000
+Ep   170 [critic-only] | profit -484.01 | exp   346kWh imp   841kWh | viol  0 | noise 0.0068 | bc_lam 1.000
+Ep   180 [critic-only] | profit -107.73 | exp     1kWh imp   130kWh | viol  0 | noise 0.0067 | bc_lam 1.000
+Ep   190 [critic-only] | profit  238.43 | exp   565kWh imp    61kWh | viol  0 | noise 0.0067 | bc_lam 1.000
+Ep   200 [critic-only] | profit  -23.71 | exp     4kWh imp    15kWh | viol  0 | noise 0.0066 | bc_lam 1.000
+  EVAL  | AI: -116.4 Algo: -117.5 | margin: +1.1 | win: 58% | viol: 0.0/ep | zero-viol: 100%
+Ep   210 [critic-only] | profit  -28.56 | exp   350kWh imp   199kWh | viol  0 | noise 0.0065 | bc_lam 1.000
+Ep   220 [critic-only] | profit   -4.42 | exp   462kWh imp   372kWh | viol  0 | noise 0.0065 | bc_lam 1.000
+Ep   230 [critic-only] | profit -748.81 | exp     0kWh imp   925kWh | viol  0 | noise 0.0064 | bc_lam 1.000
+Ep   240 [critic-only] | profit   66.67 | exp   587kWh imp   248kWh | viol  0 | noise 0.0064 | bc_lam 1.000
+Ep   250 [critic-only] | profit   16.53 | exp   111kWh imp    22kWh | viol  0 | noise 0.0063 | bc_lam 1.000
+  EVAL  | AI: -94.5 Algo: -94.5 | margin: -0.0 | win: 61% | viol: 0.0/ep | zero-viol: 99%
+Ep   260 [critic-only] | profit  332.28 | exp   926kWh imp   108kWh | viol  0 | noise 0.0062 | bc_lam 1.000
+Ep   270 [critic-only] | profit -438.99 | exp     0kWh imp   595kWh | viol  0 | noise 0.0062 | bc_lam 1.000
+Ep   280 [critic-only] | profit -319.49 | exp   252kWh imp   630kWh | viol  0 | noise 0.0061 | bc_lam 1.000
+Ep   290 [critic-only] | profit  199.28 | exp   750kWh imp   393kWh | viol  0 | noise 0.0061 | bc_lam 1.000
+Ep   300 [critic-only] | profit  126.94 | exp   502kWh imp    70kWh | viol  0 | noise 0.0060 | bc_lam 1.000
+  EVAL  | AI: -121.4 Algo: -122.4 | margin: +1.0 | win: 57% | viol: 0.0/ep | zero-viol: 99%
+Ep   310 [critic-only] | profit -292.31 | exp   297kWh imp   492kWh | viol  0 | noise 0.0059 | bc_lam 1.000
+Ep   320 [critic-only] | profit -397.54 | exp   272kWh imp   721kWh | viol  0 | noise 0.0059 | bc_lam 1.000
+Ep   330 [critic-only] | profit  -44.19 | exp    38kWh imp   137kWh | viol  0 | noise 0.0058 | bc_lam 1.000
+Ep   340 [critic-only] | profit -110.32 | exp   180kWh imp   278kWh | viol  1 | noise 0.0058 | bc_lam 1.000
+Ep   350 [critic-only] | profit   13.71 | exp   287kWh imp    17kWh | viol  3 | noise 0.0057 | bc_lam 1.000
+  EVAL  | AI: -82.9 Algo: -83.0 | margin: +0.1 | win: 55% | viol: 0.0/ep | zero-viol: 99%
+Ep   360 [critic-only] | profit  150.27 | exp   493kWh imp   132kWh | viol  0 | noise 0.0057 | bc_lam 1.000
+Ep   370 [critic-only] | profit  -50.93 | exp   227kWh imp   189kWh | viol  0 | noise 0.0056 | bc_lam 1.000
+Ep   380 [critic-only] | profit  218.10 | exp   629kWh imp   169kWh | viol  0 | noise 0.0056 | bc_lam 1.000
+Ep   390 [critic-only] | profit -123.20 | exp   432kWh imp   560kWh | viol  0 | noise 0.0055 | bc_lam 1.000
+Ep   400 [critic-only] | profit -435.19 | exp   306kWh imp   714kWh | viol  0 | noise 0.0054 | bc_lam 1.000
+  EVAL  | AI: -108.5 Algo: -108.9 | margin: +0.4 | win: 51% | viol: 0.0/ep | zero-viol: 99%
+Ep   410 [critic-only] | profit  139.22 | exp   480kWh imp   143kWh | viol  0 | noise 0.0054 | bc_lam 1.000
+Ep   420 [critic-only] | profit -887.38 | exp     1kWh imp  1030kWh | viol  0 | noise 0.0053 | bc_lam 1.000
+Ep   430 [critic-only] | profit  205.35 | exp  1176kWh imp   154kWh | viol  0 | noise 0.0053 | bc_lam 1.000
+Ep   440 [critic-only] | profit -335.32 | exp   122kWh imp   562kWh | viol  0 | noise 0.0052 | bc_lam 1.000
+Ep   450 [critic-only] | profit  915.03 | exp  1197kWh imp     7kWh | viol  0 | noise 0.0052 | bc_lam 1.000
+  EVAL  | AI: -162.4 Algo: -163.3 | margin: +0.9 | win: 61% | viol: 0.0/ep | zero-viol: 99%
+Ep   460 [critic-only] | profit -358.26 | exp    75kWh imp   874kWh | viol  0 | noise 0.0051 | bc_lam 1.000
+
+======================================================================
+STATUS UPDATE | Elapsed: 1h 51m | Episode: 467/15000
+  Best margin: +2.0/day | Noise: 0.0051
+  Buffer: 524,832 | Learn steps: 524,832
+  Current: margin +0.8 | win 61% | viol 0.0/ep | zero-viol 99%
+======================================================================
+
+Ep   470 [critic-only] | profit   19.49 | exp   442kWh imp   276kWh | viol  0 | noise 0.0051 | bc_lam 1.000
+Ep   480 [critic-only] | profit -244.06 | exp    18kWh imp   323kWh | viol  0 | noise 0.0050 | bc_lam 1.000
+Ep   490 [critic-only] | profit   77.77 | exp   299kWh imp    60kWh | viol  2 | noise 0.0050 | bc_lam 1.000
+Ep   500 [critic-only] | profit   55.54 | exp   555kWh imp   239kWh | viol  4 | noise 0.0050 | bc_lam 1.000
+  EVAL  | AI: -95.2 Algo: -96.8 | margin: +1.6 | win: 57% | viol: 0.0/ep | zero-viol: 100%
+Ep   510 [full-RL    ] | profit  -35.01 | exp   474kWh imp   454kWh | viol  3 | noise 0.0049 | bc_lam 0.991
+Ep   520 [full-RL    ] | profit -238.00 | exp   300kWh imp   521kWh | viol  0 | noise 0.0049 | bc_lam 0.981
+Ep   530 [full-RL    ] | profit -455.52 | exp    23kWh imp   480kWh | viol  0 | noise 0.0048 | bc_lam 0.971
+Ep   540 [full-RL    ] | profit -208.50 | exp   437kWh imp   561kWh | viol  0 | noise 0.0048 | bc_lam 0.962
+Ep   550 [full-RL    ] | profit  157.53 | exp   536kWh imp    73kWh | viol  0 | noise 0.0047 | bc_lam 0.952
+  EVAL  | AI: -152.4 Algo: -151.7 | margin: -0.7 | win: 36% | viol: 0.0/ep | zero-viol: 100%
+Ep   560 [full-RL    ] | profit -337.55 | exp   146kWh imp   486kWh | viol  0 | noise 0.0047 | bc_lam 0.943
+Ep   570 [full-RL    ] | profit -215.60 | exp   406kWh imp   574kWh | viol  0 | noise 0.0046 | bc_lam 0.933
+Ep   580 [full-RL    ] | profit -159.26 | exp   744kWh imp   541kWh | viol  0 | noise 0.0046 | bc_lam 0.924
+Ep   590 [full-RL    ] | profit  147.86 | exp   650kWh imp   331kWh | viol  0 | noise 0.0045 | bc_lam 0.915
+Ep   600 [full-RL    ] | profit   -3.90 | exp   463kWh imp   275kWh | viol  0 | noise 0.0045 | bc_lam 0.906
+  EVAL  | AI: -127.1 Algo: -124.6 | margin: -2.6 | win: 29% | viol: 0.0/ep | zero-viol: 100%
+Ep   610 [full-RL    ] | profit -250.08 | exp   489kWh imp   584kWh | viol  0 | noise 0.0045 | bc_lam 0.897
+Ep   620 [full-RL    ] | profit  386.56 | exp   885kWh imp   109kWh | viol  0 | noise 0.0044 | bc_lam 0.888
+Ep   630 [full-RL    ] | profit -284.52 | exp   136kWh imp   464kWh | viol  0 | noise 0.0044 | bc_lam 0.879
+Ep   640 [full-RL    ] | profit  159.33 | exp   532kWh imp   126kWh | viol  0 | noise 0.0043 | bc_lam 0.870
+Ep   650 [full-RL    ] | profit  -24.29 | exp   328kWh imp   249kWh | viol  0 | noise 0.0043 | bc_lam 0.862
+  EVAL  | AI: -118.4 Algo: -110.7 | margin: -7.7 | win: 17% | viol: 0.0/ep | zero-viol: 100%
+Ep   660 [full-RL    ] | profit   55.15 | exp   195kWh imp    96kWh | viol  0 | noise 0.0042 | bc_lam 0.853
+Ep   670 [full-RL    ] | profit -337.41 | exp   481kWh imp   726kWh | viol  0 | noise 0.0042 | bc_lam 0.844
+Ep   680 [full-RL    ] | profit  210.05 | exp   823kWh imp   492kWh | viol  0 | noise 0.0042 | bc_lam 0.836
+Ep   690 [full-RL    ] | profit   52.37 | exp   512kWh imp   238kWh | viol  0 | noise 0.0041 | bc_lam 0.828
+Ep   700 [full-RL    ] | profit  451.74 | exp   993kWh imp   184kWh | viol  0 | noise 0.0041 | bc_lam 0.819
+  EVAL  | AI: -117.1 Algo: -104.2 | margin: -12.8 | win: 19% | viol: 0.0/ep | zero-viol: 100%
+Ep   710 [full-RL    ] | profit  -98.36 | exp   381kWh imp   419kWh | viol  0 | noise 0.0040 | bc_lam 0.811
+Ep   720 [full-RL    ] | profit -509.97 | exp    11kWh imp   640kWh | viol  0 | noise 0.0040 | bc_lam 0.803
+Ep   730 [full-RL    ] | profit -425.09 | exp   395kWh imp   785kWh | viol  0 | noise 0.0040 | bc_lam 0.795
+Ep   740 [full-RL    ] | profit -374.43 | exp   297kWh imp   575kWh | viol  0 | noise 0.0039 | bc_lam 0.787
+Ep   750 [full-RL    ] | profit -254.50 | exp   291kWh imp   495kWh | viol  0 | noise 0.0039 | bc_lam 0.779
+  EVAL  | AI: -135.8 Algo: -117.8 | margin: -18.0 | win: 15% | viol: 0.0/ep | zero-viol: 100%
+Ep   760 [full-RL    ] | profit  177.48 | exp   635kWh imp   285kWh | viol  0 | noise 0.0039 | bc_lam 0.772
+Ep   770 [full-RL    ] | profit    7.05 | exp   727kWh imp   504kWh | viol  0 | noise 0.0038 | bc_lam 0.764
+Ep   780 [full-RL    ] | profit  261.11 | exp   761kWh imp   238kWh | viol  0 | noise 0.0038 | bc_lam 0.756
+Ep   790 [full-RL    ] | profit   46.16 | exp   890kWh imp   435kWh | viol  0 | noise 0.0037 | bc_lam 0.749
+Ep   800 [full-RL    ] | profit  -22.45 | exp   649kWh imp   549kWh | viol  0 | noise 0.0037 | bc_lam 0.741
+  EVAL  | AI: -114.9 Algo: -95.7 | margin: -19.2 | win: 13% | viol: 0.0/ep | zero-viol: 100%
+Ep   810 [full-RL    ] | profit -100.74 | exp   442kWh imp   534kWh | viol  0 | noise 0.0037 | bc_lam 0.734
+Ep   820 [full-RL    ] | profit -157.84 | exp   644kWh imp   641kWh | viol  0 | noise 0.0036 | bc_lam 0.727
+Ep   830 [full-RL    ] | profit -651.18 | exp     0kWh imp   777kWh | viol  0 | noise 0.0036 | bc_lam 0.720
+Ep   840 [full-RL    ] | profit -249.57 | exp   473kWh imp   828kWh | viol  0 | noise 0.0036 | bc_lam 0.712
+Ep   850 [full-RL    ] | profit -116.36 | exp   598kWh imp   535kWh | viol  0 | noise 0.0035 | bc_lam 0.705
+  EVAL  | AI: -161.7 Algo: -140.9 | margin: -20.8 | win: 14% | viol: 0.0/ep | zero-viol: 100%
+Ep   860 [full-RL    ] | profit  234.26 | exp   705kWh imp   263kWh | viol  0 | noise 0.0035 | bc_lam 0.698
+Ep   870 [full-RL    ] | profit  121.97 | exp   516kWh imp   181kWh | viol  0 | noise 0.0035 | bc_lam 0.691
+
+======================================================================
+STATUS UPDATE | Elapsed: 2h 1m | Episode: 878/15000
+  Best margin: +2.0/day | Noise: 0.0034
+  Buffer: 564,288 | Learn steps: 564,288
+  Current: margin -21.4 | win 9% | viol 0.0/ep | zero-viol 100%
+======================================================================
+
+Ep   880 [full-RL    ] | profit -367.44 | exp   338kWh imp   671kWh | viol  0 | noise 0.0034 | bc_lam 0.684
+Ep   890 [full-RL    ] | profit  -39.57 | exp    99kWh imp   102kWh | viol  0 | noise 0.0034 | bc_lam 0.678
+Ep   900 [full-RL    ] | profit   22.45 | exp   392kWh imp   288kWh | viol  0 | noise 0.0034 | bc_lam 0.671
+  EVAL  | AI: -166.4 Algo: -136.5 | margin: -29.9 | win: 6% | viol: 0.0/ep | zero-viol: 100%
+Ep   910 [full-RL    ] | profit -419.66 | exp   134kWh imp   688kWh | viol  0 | noise 0.0033 | bc_lam 0.664
+Ep   920 [full-RL    ] | profit -382.10 | exp    87kWh imp   574kWh | viol  0 | noise 0.0033 | bc_lam 0.658
+Ep   930 [full-RL    ] | profit -169.73 | exp   534kWh imp   578kWh | viol  0 | noise 0.0033 | bc_lam 0.651
+Ep   940 [full-RL    ] | profit  239.43 | exp  1063kWh imp   338kWh | viol  0 | noise 0.0032 | bc_lam 0.645
+Ep   950 [full-RL    ] | profit  -82.53 | exp   481kWh imp   397kWh | viol  0 | noise 0.0032 | bc_lam 0.638
+  EVAL  | AI: -136.2 Algo: -107.3 | margin: -29.0 | win: 9% | viol: 0.0/ep | zero-viol: 100%
+Ep   960 [full-RL    ] | profit -178.80 | exp    13kWh imp   277kWh | viol  0 | noise 0.0032 | bc_lam 0.632
+Ep   970 [full-RL    ] | profit  109.06 | exp   637kWh imp   408kWh | viol  0 | noise 0.0032 | bc_lam 0.625
+Ep   980 [full-RL    ] | profit   58.66 | exp   369kWh imp   204kWh | viol  0 | noise 0.0031 | bc_lam 0.619
+Ep   990 [full-RL    ] | profit  312.44 | exp   966kWh imp   307kWh | viol  0 | noise 0.0031 | bc_lam 0.613
+Ep  1000 [full-RL    ] | profit -364.31 | exp   400kWh imp   708kWh | viol  0 | noise 0.0031 | bc_lam 0.607
+  EVAL  | AI: -124.7 Algo: -92.5 | margin: -32.2 | win: 9% | viol: 0.0/ep | zero-viol: 100%
+Ep  1010 [full-RL    ] | profit -185.05 | exp   272kWh imp   527kWh | viol  0 | noise 0.0030 | bc_lam 0.601
+Ep  1020 [full-RL    ] | profit  238.89 | exp   532kWh imp   105kWh | viol  0 | noise 0.0030 | bc_lam 0.595
+Ep  1030 [full-RL    ] | profit  -26.85 | exp   455kWh imp   493kWh | viol  0 | noise 0.0030 | bc_lam 0.589
+Ep  1040 [full-RL    ] | profit   97.86 | exp   567kWh imp   379kWh | viol  0 | noise 0.0029 | bc_lam 0.583
+Ep  1050 [full-RL    ] | profit -307.16 | exp     0kWh imp   972kWh | viol  0 | noise 0.0029 | bc_lam 0.577
+  EVAL  | AI: -168.7 Algo: -139.8 | margin: -28.9 | win: 6% | viol: 0.0/ep | zero-viol: 100%
+Ep  1060 [full-RL    ] | profit  215.14 | exp   895kWh imp   375kWh | viol  0 | noise 0.0029 | bc_lam 0.572
+Ep  1070 [full-RL    ] | profit   77.04 | exp   816kWh imp   439kWh | viol  0 | noise 0.0029 | bc_lam 0.566
+Ep  1080 [full-RL    ] | profit   54.52 | exp   870kWh imp   375kWh | viol  0 | noise 0.0028 | bc_lam 0.560
+Ep  1090 [full-RL    ] | profit -654.18 | exp   156kWh imp   896kWh | viol  0 | noise 0.0028 | bc_lam 0.555
+Ep  1100 [full-RL    ] | profit   19.37 | exp   868kWh imp   385kWh | viol  0 | noise 0.0028 | bc_lam 0.549
+  EVAL  | AI: -110.4 Algo: -87.2 | margin: -23.2 | win: 13% | viol: 0.0/ep | zero-viol: 100%
+Ep  1110 [full-RL    ] | profit  -23.24 | exp   125kWh imp   123kWh | viol  0 | noise 0.0028 | bc_lam 0.544
+Ep  1120 [full-RL    ] | profit -242.24 | exp    97kWh imp   414kWh | viol  0 | noise 0.0027 | bc_lam 0.538
+Ep  1130 [full-RL    ] | profit -138.19 | exp   443kWh imp   374kWh | viol  0 | noise 0.0027 | bc_lam 0.533
+Ep  1140 [full-RL    ] | profit  -10.04 | exp   747kWh imp   527kWh | viol  0 | noise 0.0027 | bc_lam 0.528
+Ep  1150 [full-RL    ] | profit -346.79 | exp   219kWh imp   751kWh | viol  0 | noise 0.0027 | bc_lam 0.522
+  EVAL  | AI: -139.5 Algo: -120.9 | margin: -18.6 | win: 14% | viol: 0.0/ep | zero-viol: 100%
+Ep  1160 [full-RL    ] | profit  315.87 | exp  1225kWh imp   120kWh | viol  0 | noise 0.0026 | bc_lam 0.517
+Ep  1170 [full-RL    ] | profit -589.72 | exp    43kWh imp   809kWh | viol  0 | noise 0.0026 | bc_lam 0.512
+Ep  1180 [full-RL    ] | profit -183.50 | exp   356kWh imp   360kWh | viol  0 | noise 0.0026 | bc_lam 0.507
+Ep  1190 [full-RL    ] | profit -485.19 | exp    85kWh imp   671kWh | viol  0 | noise 0.0026 | bc_lam 0.502
+Ep  1200 [full-RL    ] | profit  -18.04 | exp   520kWh imp   315kWh | viol  0 | noise 0.0025 | bc_lam 0.497
+  EVAL  | AI: -92.5 Algo: -75.9 | margin: -16.6 | win: 14% | viol: 0.0/ep | zero-viol: 100%
+Ep  1210 [full-RL    ] | profit  -51.48 | exp   386kWh imp   398kWh | viol  0 | noise 0.0025 | bc_lam 0.492
+Ep  1220 [full-RL    ] | profit  -59.15 | exp   120kWh imp   129kWh | viol  0 | noise 0.0025 | bc_lam 0.487
+Ep  1230 [full-RL    ] | profit   48.78 | exp   772kWh imp   372kWh | viol  0 | noise 0.0025 | bc_lam 0.482
+Ep  1240 [full-RL    ] | profit -367.30 | exp   213kWh imp   724kWh | viol  0 | noise 0.0024 | bc_lam 0.477
+Ep  1250 [full-RL    ] | profit -135.06 | exp   352kWh imp   405kWh | viol  0 | noise 0.0024 | bc_lam 0.473
+  EVAL  | AI: -133.0 Algo: -116.0 | margin: -17.0 | win: 18% | viol: 0.0/ep | zero-viol: 100%
+
+======================================================================
+STATUS UPDATE | Elapsed: 2h 11m | Episode: 1251/15000
+  Best margin: +2.0/day | Noise: 0.0024
+  Buffer: 600,096 | Learn steps: 600,096
+  Current: margin -14.4 | win 24% | viol 0.0/ep | zero-viol 100%
+======================================================================
+
+Ep  1260 [full-RL    ] | profit -111.33 | exp   702kWh imp   497kWh | viol  0 | noise 0.0024 | bc_lam 0.468
+Ep  1270 [full-RL    ] | profit -312.92 | exp   375kWh imp   696kWh | viol  0 | noise 0.0024 | bc_lam 0.463
+Ep  1280 [full-RL    ] | profit  574.85 | exp  1143kWh imp    78kWh | viol  0 | noise 0.0023 | bc_lam 0.459
+Ep  1290 [full-RL    ] | profit  110.11 | exp   418kWh imp    82kWh | viol  0 | noise 0.0023 | bc_lam 0.454
+Ep  1300 [full-RL    ] | profit  180.11 | exp   799kWh imp   255kWh | viol  0 | noise 0.0023 | bc_lam 0.450
+  EVAL  | AI: -137.6 Algo: -123.8 | margin: -13.8 | win: 20% | viol: 0.0/ep | zero-viol: 100%
+Ep  1310 [full-RL    ] | profit  -48.50 | exp   515kWh imp   357kWh | viol  0 | noise 0.0023 | bc_lam 0.445
+Ep  1320 [full-RL    ] | profit -434.42 | exp    60kWh imp   744kWh | viol  0 | noise 0.0023 | bc_lam 0.441
+Ep  1330 [full-RL    ] | profit -174.06 | exp   739kWh imp   754kWh | viol  0 | noise 0.0022 | bc_lam 0.436
+Ep  1340 [full-RL    ] | profit    0.22 | exp   573kWh imp   475kWh | viol  0 | noise 0.0022 | bc_lam 0.432
+Ep  1350 [full-RL    ] | profit  271.57 | exp   815kWh imp   329kWh | viol  0 | noise 0.0022 | bc_lam 0.428
+  EVAL  | AI: -102.4 Algo: -87.3 | margin: -15.1 | win: 18% | viol: 0.0/ep | zero-viol: 100%
+Ep  1360 [full-RL    ] | profit -229.08 | exp   143kWh imp   443kWh | viol  0 | noise 0.0022 | bc_lam 0.423
+Ep  1370 [full-RL    ] | profit  348.07 | exp  1026kWh imp   137kWh | viol  0 | noise 0.0021 | bc_lam 0.419
+Ep  1380 [full-RL    ] | profit  -56.02 | exp   470kWh imp   425kWh | viol  0 | noise 0.0021 | bc_lam 0.415
+Ep  1390 [full-RL    ] | profit  -27.54 | exp   684kWh imp   523kWh | viol  0 | noise 0.0021 | bc_lam 0.411
+Ep  1400 [full-RL    ] | profit -491.68 | exp    94kWh imp   745kWh | viol  0 | noise 0.0021 | bc_lam 0.407
+  EVAL  | AI: -199.6 Algo: -184.2 | margin: -15.4 | win: 12% | viol: 0.0/ep | zero-viol: 100%
+Ep  1410 [full-RL    ] | profit  -42.92 | exp   266kWh imp   232kWh | viol  0 | noise 0.0021 | bc_lam 0.403
+Ep  1420 [full-RL    ] | profit  202.34 | exp   489kWh imp   163kWh | viol  0 | noise 0.0020 | bc_lam 0.399
+Ep  1430 [full-RL    ] | profit -139.47 | exp   316kWh imp   341kWh | viol  0 | noise 0.0020 | bc_lam 0.395
+Ep  1440 [full-RL    ] | profit  168.39 | exp   751kWh imp   407kWh | viol  0 | noise 0.0020 | bc_lam 0.391
+Ep  1450 [full-RL    ] | profit   40.45 | exp   647kWh imp   387kWh | viol  0 | noise 0.0020 | bc_lam 0.387
+  EVAL  | AI: -147.0 Algo: -130.7 | margin: -16.4 | win: 13% | viol: 0.0/ep | zero-viol: 100%
+Ep  1460 [full-RL    ] | profit  108.19 | exp   846kWh imp   477kWh | viol  0 | noise 0.0020 | bc_lam 0.383
+Ep  1470 [full-RL    ] | profit  107.17 | exp   695kWh imp   266kWh | viol  0 | noise 0.0020 | bc_lam 0.379
+Ep  1480 [full-RL    ] | profit  342.35 | exp   998kWh imp   250kWh | viol  0 | noise 0.0020 | bc_lam 0.376
+Ep  1490 [full-RL    ] | profit  150.21 | exp   585kWh imp   202kWh | viol  0 | noise 0.0020 | bc_lam 0.372
+Ep  1500 [full-RL    ] | profit  -33.66 | exp   375kWh imp   249kWh | viol  0 | noise 0.0020 | bc_lam 0.368
+  EVAL  | AI: -150.2 Algo: -134.1 | margin: -16.1 | win: 17% | viol: 0.0/ep | zero-viol: 100%
+Ep  1510 [full-RL    ] | profit  115.82 | exp   715kWh imp   227kWh | viol  0 | noise 0.0020 | bc_lam 0.364
+Ep  1520 [full-RL    ] | profit  465.68 | exp  1236kWh imp   125kWh | viol  0 | noise 0.0020 | bc_lam 0.361
+Ep  1530 [full-RL    ] | profit  212.59 | exp   935kWh imp   234kWh | viol  0 | noise 0.0020 | bc_lam 0.357
+Ep  1540 [full-RL    ] | profit  137.37 | exp   535kWh imp   195kWh | viol  0 | noise 0.0020 | bc_lam 0.354
+Ep  1550 [full-RL    ] | profit -547.35 | exp     0kWh imp   823kWh | viol  0 | noise 0.0020 | bc_lam 0.350
+  EVAL  | AI: -133.4 Algo: -121.8 | margin: -11.7 | win: 19% | viol: 0.0/ep | zero-viol: 100%
+Ep  1560 [full-RL    ] | profit   -4.35 | exp   373kWh imp   221kWh | viol  0 | noise 0.0020 | bc_lam 0.347
+Ep  1570 [full-RL    ] | profit -446.95 | exp   165kWh imp   591kWh | viol  0 | noise 0.0020 | bc_lam 0.343
+Ep  1580 [full-RL    ] | profit  196.23 | exp   910kWh imp   476kWh | viol  0 | noise 0.0020 | bc_lam 0.340
+Ep  1590 [full-RL    ] | profit -197.08 | exp   370kWh imp   573kWh | viol  0 | noise 0.0020 | bc_lam 0.336
+
+======================================================================
+STATUS UPDATE | Elapsed: 2h 21m | Episode: 1594/15000
+  Best margin: +2.0/day | Noise: 0.0020
+  Buffer: 633,024 | Learn steps: 633,024
+  Current: margin -13.9 | win 18% | viol 0.0/ep | zero-viol 100%
+======================================================================
+
+Ep  1600 [full-RL    ] | profit -416.58 | exp    75kWh imp   613kWh | viol  0 | noise 0.0020 | bc_lam 0.333
+  EVAL  | AI: -159.4 Algo: -142.4 | margin: -17.0 | win: 12% | viol: 0.0/ep | zero-viol: 100%
+Ep  1610 [full-RL    ] | profit  485.22 | exp  1089kWh imp   121kWh | viol  0 | noise 0.0020 | bc_lam 0.330
+Ep  1620 [full-RL    ] | profit -103.47 | exp   298kWh imp   315kWh | viol  0 | noise 0.0020 | bc_lam 0.326
+Ep  1630 [full-RL    ] | profit    0.20 | exp   416kWh imp   374kWh | viol  0 | noise 0.0020 | bc_lam 0.323
+Ep  1640 [full-RL    ] | profit  -43.14 | exp   306kWh imp   232kWh | viol  0 | noise 0.0020 | bc_lam 0.320
+Ep  1650 [full-RL    ] | profit  -94.60 | exp   222kWh imp   310kWh | viol  0 | noise 0.0020 | bc_lam 0.317
+  EVAL  | AI: -152.7 Algo: -137.7 | margin: -15.0 | win: 17% | viol: 0.0/ep | zero-viol: 100%
+Ep  1660 [full-RL    ] | profit   69.45 | exp   623kWh imp   264kWh | viol  0 | noise 0.0020 | bc_lam 0.314
+Ep  1670 [full-RL    ] | profit -459.27 | exp     3kWh imp   832kWh | viol  0 | noise 0.0020 | bc_lam 0.310
+Ep  1680 [full-RL    ] | profit -241.02 | exp   493kWh imp   545kWh | viol  0 | noise 0.0020 | bc_lam 0.307
+Ep  1690 [full-RL    ] | profit -767.43 | exp     0kWh imp  1016kWh | viol  0 | noise 0.0020 | bc_lam 0.304
+Ep  1700 [full-RL    ] | profit -1161.33 | exp     0kWh imp  1328kWh | viol  0 | noise 0.0020 | bc_lam 0.301
+  EVAL  | AI: -142.3 Algo: -127.9 | margin: -14.4 | win: 19% | viol: 0.0/ep | zero-viol: 100%
+Ep  1710 [full-RL    ] | profit   91.61 | exp   465kWh imp   275kWh | viol  0 | noise 0.0020 | bc_lam 0.298
+Ep  1720 [full-RL    ] | profit  -29.42 | exp   377kWh imp   288kWh | viol  0 | noise 0.0020 | bc_lam 0.295
+Ep  1730 [full-RL    ] | profit -485.75 | exp   298kWh imp   758kWh | viol  0 | noise 0.0020 | bc_lam 0.292
+Ep  1740 [full-RL    ] | profit -326.38 | exp   155kWh imp   764kWh | viol  0 | noise 0.0020 | bc_lam 0.289
+Ep  1750 [full-RL    ] | profit -247.15 | exp   456kWh imp   604kWh | viol  0 | noise 0.0020 | bc_lam 0.287
+  EVAL  | AI: -99.8 Algo: -86.4 | margin: -13.4 | win: 18% | viol: 0.0/ep | zero-viol: 100%
+Ep  1760 [full-RL    ] | profit  -97.85 | exp   430kWh imp   423kWh | viol  0 | noise 0.0020 | bc_lam 0.284
+Ep  1770 [full-RL    ] | profit -441.14 | exp     0kWh imp   555kWh | viol  0 | noise 0.0020 | bc_lam 0.281
+Ep  1780 [full-RL    ] | profit  217.84 | exp   867kWh imp   332kWh | viol  0 | noise 0.0020 | bc_lam 0.278
+Ep  1790 [full-RL    ] | profit -132.09 | exp   269kWh imp   309kWh | viol  0 | noise 0.0020 | bc_lam 0.275
+Ep  1800 [full-RL    ] | profit   57.18 | exp   429kWh imp   348kWh | viol  0 | noise 0.0020 | bc_lam 0.273
+  EVAL  | AI: -120.7 Algo: -109.0 | margin: -11.7 | win: 17% | viol: 0.0/ep | zero-viol: 100%
+Ep  1810 [full-RL    ] | profit -320.86 | exp   273kWh imp   655kWh | viol  0 | noise 0.0020 | bc_lam 0.270
+Ep  1820 [full-RL    ] | profit   77.98 | exp   546kWh imp   207kWh | viol  0 | noise 0.0020 | bc_lam 0.267
+Ep  1830 [full-RL    ] | profit  274.51 | exp   798kWh imp   223kWh | viol  0 | noise 0.0020 | bc_lam 0.265
+Ep  1840 [full-RL    ] | profit -363.79 | exp   145kWh imp   550kWh | viol  0 | noise 0.0020 | bc_lam 0.262
+Ep  1850 [full-RL    ] | profit -300.99 | exp   210kWh imp   450kWh | viol  0 | noise 0.0020 | bc_lam 0.259
+  EVAL  | AI: -137.2 Algo: -125.1 | margin: -12.1 | win: 21% | viol: 0.0/ep | zero-viol: 100%
+Ep  1860 [full-RL    ] | profit -345.17 | exp     0kWh imp   753kWh | viol  0 | noise 0.0020 | bc_lam 0.257
+Ep  1870 [full-RL    ] | profit  143.57 | exp   894kWh imp   441kWh | viol  0 | noise 0.0020 | bc_lam 0.254
+Ep  1880 [full-RL    ] | profit -259.19 | exp   471kWh imp   596kWh | viol  0 | noise 0.0020 | bc_lam 0.252
+Ep  1890 [full-RL    ] | profit  171.88 | exp   550kWh imp   174kWh | viol  0 | noise 0.0020 | bc_lam 0.249
+Ep  1900 [full-RL    ] | profit    4.25 | exp   390kWh imp   212kWh | viol  0 | noise 0.0020 | bc_lam 0.247
+  EVAL  | AI: -121.1 Algo: -108.7 | margin: -12.4 | win: 19% | viol: 0.0/ep | zero-viol: 100%
+Ep  1910 [full-RL    ] | profit -183.62 | exp   262kWh imp   346kWh | viol  0 | noise 0.0020 | bc_lam 0.244
+
+======================================================================
+STATUS UPDATE | Elapsed: 2h 31m | Episode: 1918/15000
+  Best margin: +2.0/day | Noise: 0.0020
+  Buffer: 664,128 | Learn steps: 664,128
+  Current: margin -11.2 | win 16% | viol 0.0/ep | zero-viol 100%
+======================================================================
+
+Ep  1920 [full-RL    ] | profit -248.32 | exp    86kWh imp   411kWh | viol  0 | noise 0.0020 | bc_lam 0.242
+Ep  1930 [full-RL    ] | profit -254.44 | exp   149kWh imp   407kWh | viol  0 | noise 0.0020 | bc_lam 0.239
+Ep  1940 [full-RL    ] | profit   -4.80 | exp   561kWh imp   290kWh | viol  0 | noise 0.0020 | bc_lam 0.237
+Ep  1950 [full-RL    ] | profit  263.49 | exp   865kWh imp   400kWh | viol  0 | noise 0.0020 | bc_lam 0.235
+  EVAL  | AI: -154.9 Algo: -141.5 | margin: -13.4 | win: 21% | viol: 0.0/ep | zero-viol: 100%
+Ep  1960 [full-RL    ] | profit -232.36 | exp   485kWh imp   633kWh | viol  0 | noise 0.0020 | bc_lam 0.232
+Ep  1970 [full-RL    ] | profit -157.44 | exp   557kWh imp   532kWh | viol  0 | noise 0.0020 | bc_lam 0.230
+Ep  1980 [full-RL    ] | profit -340.32 | exp   189kWh imp   501kWh | viol  0 | noise 0.0020 | bc_lam 0.228
+Ep  1990 [full-RL    ] | profit   -0.66 | exp   532kWh imp   472kWh | viol  0 | noise 0.0020 | bc_lam 0.225
+Ep  2000 [full-RL    ] | profit -229.47 | exp   536kWh imp   662kWh | viol  0 | noise 0.0020 | bc_lam 0.223
+  EVAL  | AI: -109.8 Algo: -99.5 | margin: -10.3 | win: 21% | viol: 0.0/ep | zero-viol: 99%
+Ep  2010 [full-RL    ] | profit  -24.71 | exp   458kWh imp   421kWh | viol  0 | noise 0.0020 | bc_lam 0.221
+Ep  2020 [full-RL    ] | profit  106.94 | exp   671kWh imp   355kWh | viol  0 | noise 0.0020 | bc_lam 0.219
+Ep  2030 [full-RL    ] | profit -174.58 | exp   170kWh imp   379kWh | viol  0 | noise 0.0020 | bc_lam 0.217
+Ep  2040 [full-RL    ] | profit   12.32 | exp   560kWh imp   287kWh | viol  0 | noise 0.0020 | bc_lam 0.214
+Ep  2050 [full-RL    ] | profit   10.52 | exp   442kWh imp   327kWh | viol  0 | noise 0.0020 | bc_lam 0.212
+  EVAL  | AI: -129.4 Algo: -118.1 | margin: -11.3 | win: 20% | viol: 0.0/ep | zero-viol: 100%
+Ep  2060 [full-RL    ] | profit -121.88 | exp   241kWh imp   343kWh | viol  0 | noise 0.0020 | bc_lam 0.210
+Ep  2070 [full-RL    ] | profit  -71.50 | exp   351kWh imp   375kWh | viol  0 | noise 0.0020 | bc_lam 0.208
+Ep  2080 [full-RL    ] | profit -158.21 | exp   366kWh imp   511kWh | viol  0 | noise 0.0020 | bc_lam 0.206
+Ep  2090 [full-RL    ] | profit -147.71 | exp   243kWh imp   434kWh | viol  0 | noise 0.0020 | bc_lam 0.204
+Ep  2100 [full-RL    ] | profit   87.41 | exp   981kWh imp   443kWh | viol  0 | noise 0.0020 | bc_lam 0.202
+  EVAL  | AI: -99.5 Algo: -87.4 | margin: -12.0 | win: 26% | viol: 0.0/ep | zero-viol: 100%
+Ep  2110 [full-RL    ] | profit -385.22 | exp    21kWh imp   735kWh | viol  0 | noise 0.0020 | bc_lam 0.200
+Ep  2120 [full-RL    ] | profit  169.86 | exp   612kWh imp   185kWh | viol  0 | noise 0.0020 | bc_lam 0.198
+Ep  2130 [full-RL    ] | profit -657.67 | exp    90kWh imp   817kWh | viol  0 | noise 0.0020 | bc_lam 0.196
+Ep  2140 [full-RL    ] | profit -267.16 | exp    60kWh imp   394kWh | viol  0 | noise 0.0020 | bc_lam 0.194
+Ep  2150 [full-RL    ] | profit -191.19 | exp   908kWh imp   696kWh | viol  0 | noise 0.0020 | bc_lam 0.192
+  EVAL  | AI: -109.4 Algo: -96.8 | margin: -12.5 | win: 16% | viol: 0.0/ep | zero-viol: 100%
+Ep  2160 [full-RL    ] | profit -247.81 | exp   387kWh imp   645kWh | viol  0 | noise 0.0020 | bc_lam 0.190
+Ep  2170 [full-RL    ] | profit  206.07 | exp   541kWh imp   175kWh | viol  0 | noise 0.0020 | bc_lam 0.188
+Ep  2180 [full-RL    ] | profit -645.60 | exp    76kWh imp   784kWh | viol  0 | noise 0.0020 | bc_lam 0.186
+Ep  2190 [full-RL    ] | profit  294.90 | exp   723kWh imp   228kWh | viol  0 | noise 0.0020 | bc_lam 0.185
+Ep  2200 [full-RL    ] | profit -166.83 | exp   598kWh imp   683kWh | viol  0 | noise 0.0020 | bc_lam 0.183
+  EVAL  | AI: -139.3 Algo: -126.4 | margin: -12.9 | win: 17% | viol: 0.0/ep | zero-viol: 100%
+Ep  2210 [full-RL    ] | profit  -53.60 | exp   175kWh imp   225kWh | viol  0 | noise 0.0020 | bc_lam 0.181
+Ep  2220 [full-RL    ] | profit -399.41 | exp   647kWh imp   871kWh | viol  0 | noise 0.0020 | bc_lam 0.179
+
+======================================================================
+STATUS UPDATE | Elapsed: 2h 41m | Episode: 2227/15000
+  Best margin: +2.0/day | Noise: 0.0020
+  Buffer: 693,792 | Learn steps: 693,792
+  Current: margin -12.5 | win 14% | viol 0.0/ep | zero-viol 100%
+======================================================================
+
+Ep  2230 [full-RL    ] | profit -231.17 | exp   400kWh imp   636kWh | viol  0 | noise 0.0020 | bc_lam 0.177
+Ep  2240 [full-RL    ] | profit -397.97 | exp   561kWh imp   747kWh | viol  0 | noise 0.0020 | bc_lam 0.176
+Ep  2250 [full-RL    ] | profit  294.61 | exp   777kWh imp   223kWh | viol  0 | noise 0.0020 | bc_lam 0.174
+  EVAL  | AI: -114.2 Algo: -98.1 | margin: -16.0 | win: 15% | viol: 0.0/ep | zero-viol: 100%
+Ep  2260 [full-RL    ] | profit  166.35 | exp   535kWh imp   210kWh | viol  0 | noise 0.0020 | bc_lam 0.172
+Ep  2270 [full-RL    ] | profit -187.81 | exp   230kWh imp   392kWh | viol  0 | noise 0.0020 | bc_lam 0.170
+Ep  2280 [full-RL    ] | profit   96.94 | exp   699kWh imp   388kWh | viol  0 | noise 0.0020 | bc_lam 0.169
+Ep  2290 [full-RL    ] | profit -149.16 | exp   406kWh imp   401kWh | viol  0 | noise 0.0020 | bc_lam 0.167
+Ep  2300 [full-RL    ] | profit -307.87 | exp    91kWh imp   569kWh | viol  0 | noise 0.0020 | bc_lam 0.165
+  EVAL  | AI: -146.1 Algo: -132.2 | margin: -13.9 | win: 11% | viol: 0.0/ep | zero-viol: 100%
+Ep  2310 [full-RL    ] | profit -402.74 | exp     1kWh imp   622kWh | viol  0 | noise 0.0020 | bc_lam 0.164
+Ep  2320 [full-RL    ] | profit -653.31 | exp     2kWh imp   901kWh | viol  0 | noise 0.0020 | bc_lam 0.162
+Ep  2330 [full-RL    ] | profit -358.59 | exp   141kWh imp   597kWh | viol  0 | noise 0.0020 | bc_lam 0.160
+Ep  2340 [full-RL    ] | profit   36.19 | exp   541kWh imp   135kWh | viol  0 | noise 0.0020 | bc_lam 0.159
+Ep  2350 [full-RL    ] | profit -394.18 | exp   113kWh imp   761kWh | viol  0 | noise 0.0020 | bc_lam 0.157
+  EVAL  | AI: -147.0 Algo: -131.6 | margin: -15.4 | win: 14% | viol: 0.0/ep | zero-viol: 100%
+Ep  2360 [full-RL    ] | profit -1121.65 | exp     0kWh imp  1162kWh | viol  0 | noise 0.0020 | bc_lam 0.156
+Ep  2370 [full-RL    ] | profit -148.15 | exp   479kWh imp   574kWh | viol  0 | noise 0.0020 | bc_lam 0.154
+Ep  2380 [full-RL    ] | profit  298.62 | exp   955kWh imp   202kWh | viol  0 | noise 0.0020 | bc_lam 0.153
+Ep  2390 [full-RL    ] | profit   15.62 | exp   764kWh imp   563kWh | viol  0 | noise 0.0020 | bc_lam 0.151
+Ep  2400 [full-RL    ] | profit -312.00 | exp   636kWh imp   657kWh | viol  0 | noise 0.0020 | bc_lam 0.150
+  EVAL  | AI: -128.7 Algo: -114.7 | margin: -14.1 | win: 24% | viol: 0.0/ep | zero-viol: 100%
+Ep  2410 [full-RL    ] | profit -102.81 | exp   160kWh imp   297kWh | viol  0 | noise 0.0020 | bc_lam 0.148
+Ep  2420 [full-RL    ] | profit  -77.93 | exp   172kWh imp   243kWh | viol  0 | noise 0.0020 | bc_lam 0.147
+Ep  2430 [full-RL    ] | profit  -17.04 | exp   436kWh imp   261kWh | viol  0 | noise 0.0020 | bc_lam 0.145
+Ep  2440 [full-RL    ] | profit  111.46 | exp   562kWh imp   301kWh | viol  0 | noise 0.0020 | bc_lam 0.144
+Ep  2450 [full-RL    ] | profit -199.37 | exp     1kWh imp   255kWh | viol  0 | noise 0.0020 | bc_lam 0.142
+  EVAL  | AI: -149.7 Algo: -134.8 | margin: -14.9 | win: 20% | viol: 0.0/ep | zero-viol: 100%
+Ep  2460 [full-RL    ] | profit  -98.34 | exp   269kWh imp   210kWh | viol  0 | noise 0.0020 | bc_lam 0.141
+Ep  2470 [full-RL    ] | profit    3.21 | exp   444kWh imp   322kWh | viol  0 | noise 0.0020 | bc_lam 0.139
+Ep  2480 [full-RL    ] | profit -270.64 | exp   166kWh imp   348kWh | viol  0 | noise 0.0020 | bc_lam 0.138
+Ep  2490 [full-RL    ] | profit   48.42 | exp   426kWh imp   266kWh | viol  0 | noise 0.0020 | bc_lam 0.137
+Ep  2500 [full-RL    ] | profit  139.56 | exp   832kWh imp   191kWh | viol  0 | noise 0.0020 | bc_lam 0.135
+  EVAL  | AI: -127.8 Algo: -113.8 | margin: -14.0 | win: 21% | viol: 0.0/ep | zero-viol: 100%
+Ep  2510 [full-RL    ] | profit  213.73 | exp   840kWh imp   203kWh | viol  0 | noise 0.0020 | bc_lam 0.134
+
+======================================================================
+STATUS UPDATE | Elapsed: 2h 51m | Episode: 2519/15000
+  Best margin: +2.0/day | Noise: 0.0020
+  Buffer: 721,824 | Learn steps: 721,824
+  Current: margin -18.0 | win 17% | viol 0.0/ep | zero-viol 100%
+======================================================================
+
+Ep  2520 [full-RL    ] | profit  -83.41 | exp   476kWh imp   538kWh | viol  0 | noise 0.0020 | bc_lam 0.133
+Ep  2530 [full-RL    ] | profit   99.06 | exp   623kWh imp   346kWh | viol  0 | noise 0.0020 | bc_lam 0.131
+Ep  2540 [full-RL    ] | profit  225.69 | exp   677kWh imp   140kWh | viol  0 | noise 0.0020 | bc_lam 0.130
+Ep  2550 [full-RL    ] | profit  184.00 | exp   637kWh imp   181kWh | viol  0 | noise 0.0020 | bc_lam 0.129
+  EVAL  | AI: -178.5 Algo: -162.0 | margin: -16.5 | win: 15% | viol: 0.0/ep | zero-viol: 100%
+Ep  2560 [full-RL    ] | profit   21.99 | exp   437kWh imp   299kWh | viol  0 | noise 0.0020 | bc_lam 0.127
+Ep  2570 [full-RL    ] | profit  119.69 | exp   675kWh imp   181kWh | viol  0 | noise 0.0020 | bc_lam 0.126
+Ep  2580 [full-RL    ] | profit -263.03 | exp   351kWh imp   680kWh | viol  0 | noise 0.0020 | bc_lam 0.125
+Ep  2590 [full-RL    ] | profit -364.88 | exp    53kWh imp   663kWh | viol  0 | noise 0.0020 | bc_lam 0.124
+Ep  2600 [full-RL    ] | profit -573.36 | exp     1kWh imp   613kWh | viol  0 | noise 0.0020 | bc_lam 0.122
+  EVAL  | AI: -125.8 Algo: -109.3 | margin: -16.5 | win: 16% | viol: 0.0/ep | zero-viol: 100%
+Ep  2610 [full-RL    ] | profit -1037.97 | exp     0kWh imp  1168kWh | viol  0 | noise 0.0020 | bc_lam 0.121
+Ep  2620 [full-RL    ] | profit  -52.49 | exp   609kWh imp   444kWh | viol  0 | noise 0.0020 | bc_lam 0.120
+Ep  2630 [full-RL    ] | profit -483.29 | exp    15kWh imp   788kWh | viol  0 | noise 0.0020 | bc_lam 0.119
+Ep  2640 [full-RL    ] | profit  153.70 | exp   655kWh imp   325kWh | viol  0 | noise 0.0020 | bc_lam 0.118
+Ep  2650 [full-RL    ] | profit -264.67 | exp   379kWh imp   603kWh | viol  0 | noise 0.0020 | bc_lam 0.116
+  EVAL  | AI: -168.8 Algo: -153.6 | margin: -15.1 | win: 13% | viol: 0.0/ep | zero-viol: 100%
+Ep  2660 [full-RL    ] | profit   62.75 | exp   387kWh imp   244kWh | viol  0 | noise 0.0020 | bc_lam 0.115
+Ep  2670 [full-RL    ] | profit  172.45 | exp   649kWh imp   287kWh | viol  0 | noise 0.0020 | bc_lam 0.114
+Ep  2680 [full-RL    ] | profit  282.07 | exp   728kWh imp    53kWh | viol  0 | noise 0.0020 | bc_lam 0.113
+Ep  2690 [full-RL    ] | profit -128.16 | exp   363kWh imp   445kWh | viol  0 | noise 0.0020 | bc_lam 0.112
+Ep  2700 [full-RL    ] | profit -189.60 | exp   378kWh imp   685kWh | viol  0 | noise 0.0020 | bc_lam 0.111
+  EVAL  | AI: -144.9 Algo: -130.0 | margin: -14.9 | win: 17% | viol: 0.0/ep | zero-viol: 100%
+Ep  2710 [full-RL    ] | profit  119.99 | exp   595kWh imp   178kWh | viol  0 | noise 0.0020 | bc_lam 0.110
+Ep  2720 [full-RL    ] | profit   69.54 | exp   620kWh imp   281kWh | viol  0 | noise 0.0020 | bc_lam 0.109
+Ep  2730 [full-RL    ] | profit   79.72 | exp   305kWh imp    66kWh | viol  0 | noise 0.0020 | bc_lam 0.108
+Ep  2740 [full-RL    ] | profit -134.19 | exp   383kWh imp   520kWh | viol  0 | noise 0.0020 | bc_lam 0.106
+Ep  2750 [full-RL    ] | profit  151.37 | exp   636kWh imp   225kWh | viol  0 | noise 0.0020 | bc_lam 0.105
+  EVAL  | AI: -112.3 Algo: -97.8 | margin: -14.6 | win: 14% | viol: 0.0/ep | zero-viol: 100%
+Ep  2760 [full-RL    ] | profit  222.88 | exp   706kWh imp    65kWh | viol  0 | noise 0.0020 | bc_lam 0.104
+Ep  2770 [full-RL    ] | profit -481.95 | exp   379kWh imp   700kWh | viol  0 | noise 0.0020 | bc_lam 0.103
+Ep  2780 [full-RL    ] | profit -209.04 | exp   524kWh imp   641kWh | viol  0 | noise 0.0020 | bc_lam 0.102
+Ep  2790 [full-RL    ] | profit   30.20 | exp   277kWh imp   130kWh | viol  0 | noise 0.0020 | bc_lam 0.101
+Ep  2800 [full-RL    ] | profit -273.45 | exp   127kWh imp   446kWh | viol  0 | noise 0.0020 | bc_lam 0.100
+
+======================================================================
+STATUS UPDATE | Elapsed: 3h 1m | Episode: 2800/15000
+  Best margin: +2.0/day | Noise: 0.0020
+  Buffer: 748,800 | Learn steps: 748,800
+  Current: margin -10.8 | win 21% | viol 0.0/ep | zero-viol 100%
+======================================================================
+
+  EVAL  | AI: -146.0 Algo: -135.9 | margin: -10.1 | win: 16% | viol: 0.0/ep | zero-viol: 100%
+Ep  2810 [full-RL    ] | profit -160.45 | exp   363kWh imp   599kWh | viol  0 | noise 0.0020 | bc_lam 0.099
+Ep  2820 [full-RL    ] | profit  153.23 | exp  1050kWh imp   136kWh | viol  0 | noise 0.0020 | bc_lam 0.098
+Ep  2830 [full-RL    ] | profit  -23.20 | exp   532kWh imp   346kWh | viol  0 | noise 0.0020 | bc_lam 0.097
+Ep  2840 [full-RL    ] | profit  -90.58 | exp   525kWh imp   677kWh | viol  0 | noise 0.0020 | bc_lam 0.096
+Ep  2850 [full-RL    ] | profit -200.70 | exp   521kWh imp   538kWh | viol  0 | noise 0.0020 | bc_lam 0.095
+  EVAL  | AI: -194.3 Algo: -138.5 | margin: -55.8 | win: 19% | viol: 0.1/ep | zero-viol: 99%
+Ep  2860 [full-RL    ] | profit -116.38 | exp   236kWh imp   298kWh | viol  0 | noise 0.0020 | bc_lam 0.094
+Ep  2870 [full-RL    ] | profit   43.98 | exp   548kWh imp   228kWh | viol  0 | noise 0.0020 | bc_lam 0.093
+Ep  2880 [full-RL    ] | profit   77.07 | exp   429kWh imp   187kWh | viol  0 | noise 0.0020 | bc_lam 0.093
+Ep  2890 [full-RL    ] | profit -337.18 | exp   330kWh imp   585kWh | viol  0 | noise 0.0020 | bc_lam 0.092
+Ep  2900 [full-RL    ] | profit -729.70 | exp     7kWh imp  1030kWh | viol  0 | noise 0.0020 | bc_lam 0.091
+  EVAL  | AI: -116.7 Algo: -105.9 | margin: -10.8 | win: 17% | viol: 0.0/ep | zero-viol: 99%
+Ep  2910 [full-RL    ] | profit -429.84 | exp   102kWh imp   651kWh | viol  0 | noise 0.0020 | bc_lam 0.090
+Ep  2920 [full-RL    ] | profit  -66.18 | exp   148kWh imp   169kWh | viol  0 | noise 0.0020 | bc_lam 0.089
+Ep  2930 [full-RL    ] | profit   52.66 | exp   539kWh imp   300kWh | viol  0 | noise 0.0020 | bc_lam 0.088
+Ep  2940 [full-RL    ] | profit    1.87 | exp   462kWh imp   379kWh | viol  0 | noise 0.0020 | bc_lam 0.087
+Ep  2950 [full-RL    ] | profit -363.54 | exp    93kWh imp   714kWh | viol  0 | noise 0.0020 | bc_lam 0.086
+  EVAL  | AI: -134.3 Algo: -82.0 | margin: -52.3 | win: 24% | viol: 0.1/ep | zero-viol: 99%
+Ep  2960 [full-RL    ] | profit -400.33 | exp   176kWh imp   687kWh | viol  0 | noise 0.0020 | bc_lam 0.085
+Ep  2970 [full-RL    ] | profit -214.27 | exp    86kWh imp   487kWh | viol  0 | noise 0.0020 | bc_lam 0.085
+Ep  2980 [full-RL    ] | profit -286.85 | exp   460kWh imp   651kWh | viol  0 | noise 0.0020 | bc_lam 0.084
+Ep  2990 [full-RL    ] | profit  331.31 | exp  1058kWh imp   142kWh | viol  0 | noise 0.0020 | bc_lam 0.083
+Ep  3000 [full-RL    ] | profit -517.44 | exp    33kWh imp   763kWh | viol  0 | noise 0.0020 | bc_lam 0.082
+  EVAL  | AI: -155.6 Algo: -145.7 | margin: -9.8 | win: 22% | viol: 0.0/ep | zero-viol: 99%
+
+Early stopping after 3000 eps without improvement
+Traceback (most recent call last):
+  File "/home/amer/Desktop/Projects/EMSAI/train_ddpg_v3.py", line 637, in <module>
+    main()
+  File "/home/amer/Desktop/Projects/EMSAI/train_ddpg_v3.py", line 596, in main
+    agent.load(BEST_PATH)
+  File "/home/amer/Desktop/Projects/EMSAI/AIController/ddpg_agent.py", line 239, in load
+    nn.utils.clip_grad_norm_(self.critic.parameters(), 10.0)
+    ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/home/amer/Desktop/Projects/EMSAI/env/lib/python3.12/site-packages/torch/nn/modules/module.py", line 2635, in load_state_dict
+    raise RuntimeError(
+RuntimeError: Error(s) in loading state_dict for Critic:
+	Missing key(s) in state_dict: "net.0.weight", "net.0.bias", "net.2.weight", "net.2.bias", "net.4.weight", "net.4.bias", "net.6.weight", "net.6.bias". 
+	Unexpected key(s) in state_dict: "q1.0.weight", "q1.0.bias", "q1.2.weight", "q1.2.bias", "q1.4.weight", "q1.4.bias", "q1.6.weight", "q1.6.bias", "q2.0.weight", "q2.0.bias", "q2.2.weight", "q2.2.bias", "q2.4.weight", "q2.4.bias", "q2.6.weight", "q2.6.bias". 

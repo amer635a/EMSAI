@@ -32,7 +32,7 @@ CYCLING_COST = BATTERY_PRICE / (BATTERY_LIFECYCLE_CYCLES * BATTERY_CAPACITY_KWH 
 EXPORT_BONUS = 0.5    # marginal reward per kW of violation reduced
 EXPORT_PENALTY = 5.0  # penalty per kW of avoidable violation
 SELF_CONSUMPTION = EXPORT_PRICE + CYCLING_COST  # break-even shaping
-MAX_CHARGE_KW = 20.0  # battery max charge capacity
+MAX_CHARGE_KW = 25.0  # battery max charge capacity
 DT_HOURS = 0.25       # 15-minute timestep
 
 
@@ -44,7 +44,7 @@ def _money(grid_kw):
         return grid_kw * IMPORT_PRICE * DT_HOURS
 
 
-def compute_reward(grid_kw, battery_kw, pv_kw, load_kw, export_limit=50.0):
+def compute_reward(grid_kw, battery_kw, pv_kw, load_kw, export_limit=100.0):
     """Compute battery's marginal value: economic + export compliance + cycling.
 
     All components are marginal (vs battery=0 baseline), so the agent

@@ -1,0 +1,1244 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>EMSAI — Complete System Design Document</title>
+    <style>
+        * { margin: 0; padding: 0; box-sizing: border-box; }
+        body {
+            font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
+            background: #0f172a;
+            color: #e2e8f0;
+            padding: 32px;
+            line-height: 1.6;
+            max-width: 1200px;
+            margin: 0 auto;
+        }
+        h1 { font-size: 2rem; color: #f8fafc; margin-bottom: 8px; }
+        h2 { font-size: 1.4rem; color: #38bdf8; margin: 32px 0 12px; border-bottom: 1px solid #1e293b; padding-bottom: 6px; }
+        h3 { font-size: 1.1rem; color: #94a3b8; margin: 20px 0 8px; }
+        h4 { font-size: 0.95rem; color: #cbd5e1; margin: 14px 0 6px; }
+        p { margin: 8px 0; color: #cbd5e1; }
+        strong { color: #f8fafc; }
+        code {
+            background: #1e293b;
+            color: #38bdf8;
+            padding: 2px 6px;
+            border-radius: 4px;
+            font-size: 0.9em;
+        }
+        pre {
+            background: #1e293b;
+            border: 1px solid #334155;
+            border-radius: 8px;
+            padding: 16px;
+            overflow-x: auto;
+            margin: 12px 0;
+            font-size: 0.85rem;
+            line-height: 1.5;
+            color: #e2e8f0;
+        }
+        pre code { background: none; padding: 0; color: #e2e8f0; }
+        hr { border: none; border-top: 1px solid #1e293b; margin: 28px 0; }
+        ul, ol { margin: 8px 0 8px 24px; }
+        li { margin: 4px 0; color: #cbd5e1; }
+
+        table {
+            width: 100%;
+            border-collapse: collapse;
+            margin: 12px 0;
+            font-size: 0.88rem;
+        }
+        th {
+            background: #1e293b;
+            color: #38bdf8;
+            padding: 10px 12px;
+            text-align: left;
+            font-weight: 600;
+            border-bottom: 2px solid #334155;
+        }
+        td {
+            padding: 8px 12px;
+            border-bottom: 1px solid #1e293b;
+            color: #cbd5e1;
+        }
+        tr:hover td { background: rgba(56, 189, 248, 0.04); }
+
+        .badge {
+            display: inline-block;
+            padding: 2px 8px;
+            border-radius: 4px;
+            font-size: 0.75rem;
+            font-weight: 700;
+            text-transform: uppercase;
+            letter-spacing: 0.05em;
+        }
+        .badge-primary { background: #1e40af; color: #93c5fd; }
+        .badge-secondary { background: #4a2574; color: #c4b5fd; }
+        .badge-tertiary { background: #164e3a; color: #6ee7b7; }
+        .badge-algo { background: #78350f; color: #fde68a; }
+
+        .reward-good { color: #4ade80; font-weight: 700; }
+        .reward-bad { color: #f87171; font-weight: 700; }
+        .reward-neutral { color: #94a3b8; font-weight: 700; }
+
+        .note {
+            background: #1e293b;
+            border-left: 3px solid #38bdf8;
+            padding: 12px 16px;
+            border-radius: 0 8px 8px 0;
+            margin: 12px 0;
+        }
+        .note-warn {
+            background: #1e293b;
+            border-left: 3px solid #f59e0b;
+            padding: 12px 16px;
+            border-radius: 0 8px 8px 0;
+            margin: 12px 0;
+        }
+        .note-green {
+            background: #1e293b;
+            border-left: 3px solid #10b981;
+            padding: 12px 16px;
+            border-radius: 0 8px 8px 0;
+            margin: 12px 0;
+        }
+
+        .goal-box {
+            background: linear-gradient(135deg, #1e293b, #0f172a);
+            border: 1px solid #334155;
+            border-radius: 10px;
+            padding: 20px 24px;
+            margin: 16px 0;
+        }
+        .goal-box p { font-size: 1.05rem; }
+
+        .nn-container {
+            display: flex;
+            gap: 40px;
+            margin: 20px 0;
+            flex-wrap: wrap;
+            justify-content: center;
+        }
+        .nn-card {
+            background: #1e293b;
+            border: 1px solid #334155;
+            border-radius: 12px;
+            padding: 24px;
+            flex: 1;
+            min-width: 420px;
+            max-width: 520px;
+        }
+        .nn-card h3 {
+            text-align: center;
+            margin: 0 0 16px;
+            font-size: 1.15rem;
+        }
+
+        .formula-box {
+            background: #0f172a;
+            border: 2px solid #334155;
+            border-radius: 10px;
+            padding: 20px 24px;
+            margin: 16px 0;
+            font-family: monospace;
+            font-size: 1rem;
+            line-height: 2;
+        }
+
+        .price-tag {
+            display: inline-block;
+            padding: 4px 12px;
+            border-radius: 6px;
+            font-weight: 700;
+            font-size: 0.9rem;
+            margin: 2px 4px;
+        }
+        .price-export { background: #065f46; color: #6ee7b7; }
+        .price-import { background: #7f1d1d; color: #fca5a5; }
+        .price-cycle { background: #78350f; color: #fde68a; }
+
+        .toc {
+            background: #1e293b;
+            border: 1px solid #334155;
+            border-radius: 10px;
+            padding: 20px 28px;
+            margin: 20px 0;
+        }
+        .toc h3 { color: #38bdf8; margin: 0 0 10px; }
+        .toc ol { margin: 0 0 0 20px; }
+        .toc li { margin: 3px 0; }
+        .toc a { color: #93c5fd; text-decoration: none; }
+        .toc a:hover { text-decoration: underline; }
+
+        .compare-table { margin: 16px 0; }
+        .compare-table td:first-child { font-weight: 600; color: #e2e8f0; }
+        .win { color: #4ade80; font-weight: 700; }
+        .lose { color: #f87171; font-weight: 700; }
+
+        .scenario-card {
+            background: #1e293b;
+            border: 1px solid #334155;
+            border-radius: 10px;
+            padding: 18px 22px;
+            margin: 12px 0;
+        }
+        .scenario-card h4 { margin-top: 0; color: #38bdf8; }
+
+        .timeline {
+            display: flex;
+            gap: 2px;
+            margin: 12px 0;
+            flex-wrap: wrap;
+        }
+        .timeline-item {
+            flex: 1;
+            min-width: 120px;
+            padding: 10px;
+            border-radius: 6px;
+            text-align: center;
+            font-size: 0.8rem;
+        }
+        .timeline-phase1 { background: #1e3a5f; color: #93c5fd; }
+        .timeline-phase2 { background: #3b1f5e; color: #c4b5fd; }
+        .timeline-phase3 { background: #1a4731; color: #6ee7b7; }
+
+        .insight-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(320px, 1fr));
+            gap: 16px;
+            margin: 16px 0;
+        }
+        .insight-card {
+            background: #1e293b;
+            border: 1px solid #334155;
+            border-radius: 10px;
+            padding: 18px;
+        }
+        .insight-card h4 { color: #38bdf8; margin-top: 0; }
+    </style>
+</head>
+<body>
+
+<h1>EMSAI &mdash; Complete System Design Document</h1>
+<p style="color:#64748b; font-size:0.9rem;">
+    Energy Management System AI &mdash; Battery-Only Economic Optimization + Export Limit Compliance<br>
+    Updated March 2026 &mdash; Full analysis of architecture, training, discoveries, and AI-vs-Algorithm scenarios
+</p>
+
+<!-- ================================================================== -->
+<!-- TABLE OF CONTENTS                                                  -->
+<!-- ================================================================== -->
+<div class="toc">
+    <h3>Table of Contents</h3>
+    <ol>
+        <li><a href="#overview">System Overview &amp; Goal</a></li>
+        <li><a href="#architecture">Architecture &amp; File Structure</a></li>
+        <li><a href="#physics">System Physics &amp; Devices</a></li>
+        <li><a href="#state">State Space (13 inputs)</a></li>
+        <li><a href="#action">Action Space (1 output)</a></li>
+        <li><a href="#networks">Neural Network Architecture (DDPG)</a></li>
+        <li><a href="#reward">Reward Function &mdash; 5 Components</a></li>
+        <li><a href="#rule-based">Rule-Based Algorithm Controller</a></li>
+        <li><a href="#smart-controller">Smart Controller (Improved Algorithm)</a></li>
+        <li><a href="#training">Training Pipeline: BC + DDPG</a></li>
+        <li><a href="#discoveries">Key Discoveries &amp; Insights</a></li>
+        <li><a href="#scenarios">Where AI Beats the Algorithm</a></li>
+        <li><a href="#training-results">Training Results &amp; Performance Analysis</a></li>
+        <li><a href="#training-versions">Training Version History (v1, v2, v3)</a></li>
+        <li><a href="#compare">Compare System &mdash; Dashboard</a></li>
+        <li><a href="#economics">Battery Lifecycle Economics</a></li>
+        <li><a href="#profiles">Sun &amp; Load Profiles</a></li>
+        <li><a href="#pv-curtailment">PV Curtailment for Export Compliance</a></li>
+        <li><a href="#api">Dashboard &amp; API Reference</a></li>
+        <li><a href="#speed">Training Speed Optimizations</a></li>
+    </ol>
+</div>
+
+<!-- ================================================================== -->
+<!-- 1. SYSTEM OVERVIEW                                                 -->
+<!-- ================================================================== -->
+<h2 id="overview">1. System Overview &amp; Goal</h2>
+
+<div class="goal-box">
+    <h3 style="color:#38bdf8; margin-top:0;">What is EMSAI?</h3>
+    <p><strong>EMSAI</strong> (Energy Management System AI) is an intelligent controller that manages a
+       <strong>solar PV + battery storage</strong> system to <strong>maximize daily economic profit</strong>
+       while keeping <strong>grid export under the export limit</strong>.</p>
+    <p>The system runs in <strong>15-minute timesteps</strong> (96 steps per day).
+       At each step, PV panels generate solar power, the building consumes a load,
+       and the battery can charge or discharge. Any surplus goes to the grid
+       (export revenue), and any deficit is imported from the grid (import cost).
+       Every kWh cycled through the battery costs money in wear.</p>
+    <p style="margin-top:12px;">
+        <span class="price-tag price-export">Export: 0.48 &#8362;/kWh</span>
+        <span class="price-tag price-import">Import: 0.64 &#8362;/kWh</span>
+        <span class="price-tag price-cycle">Cycling: 0.1127 &#8362;/kWh</span>
+    </p>
+</div>
+
+<h3>The Core Problem</h3>
+<p>Solar PV generates power during the day, but the building often needs power at night.
+   The grid has an <strong>export limit</strong> &mdash; you cannot send more than X kW back to the grid.
+   The battery bridges this gap:</p>
+<ul>
+    <li><strong>Day:</strong> Store excess solar energy in the battery (also keeps grid under export limit)</li>
+    <li><strong>Night:</strong> Discharge stored energy to cover load, avoiding expensive grid imports</li>
+    <li><strong>Always:</strong> Never exceed the grid export limit</li>
+</ul>
+
+<h3>The Economic Tradeoff (The Core Insight)</h3>
+<div class="formula-box">
+    <span style="color:#4ade80;">Storing 1 kWh from PV surplus:</span><br>
+    &nbsp;&nbsp;Lost export revenue: <span style="color:#f87171;">-0.48 &#8362;</span><br>
+    &nbsp;&nbsp;Battery cycling cost: <span style="color:#f87171;">-0.1127 &#8362;</span><br>
+    &nbsp;&nbsp;Avoided future import: <span style="color:#4ade80;">+0.64 &#8362;</span><br>
+    &nbsp;&nbsp;<strong>Net benefit: +0.0473 &#8362;/kWh</strong> (only if you actually discharge later!)
+</div>
+<p>This tiny margin (+4.7 agorot per kWh) means the system is <em>very sensitive</em> to when and
+   how much it charges/discharges. Unnecessary cycling destroys value. This is exactly where
+   the AI can outperform simple rules.</p>
+
+<h3>Three Control Modes</h3>
+<table>
+    <tr><th>Mode</th><th>Controller</th><th>Description</th></tr>
+    <tr>
+        <td><strong>Manual</strong></td>
+        <td>Human (sliders)</td>
+        <td>You control Sun, Load, and Battery Command. Good for learning the system.</td>
+    </tr>
+    <tr>
+        <td><strong>AI (DDPG)</strong></td>
+        <td>Neural Network</td>
+        <td>Trained with reinforcement learning (DDPG). Observes 13 inputs, outputs continuous battery command.</td>
+    </tr>
+    <tr>
+        <td><strong>Algorithm</strong></td>
+        <td>Rule-Based</td>
+        <td>Deterministic rules inspired by SolarEdge: charge from surplus, dispatch from deficit.</td>
+    </tr>
+</table>
+
+<!-- ================================================================== -->
+<!-- 2. ARCHITECTURE                                                    -->
+<!-- ================================================================== -->
+<hr>
+<h2 id="architecture">2. Architecture &amp; File Structure</h2>
+
+<pre><code>EMSAI/
+  AIController/
+    ddpg_agent.py            &larr; Actor, Critic, ReplayMemory, DDPGAgent, scale_action
+    reward.py                &larr; compute_reward() &mdash; 5-component marginal economic reward
+    state.py                 &larr; build_state() &mdash; 13-element normalized state vector
+    rule_based_controller.py &larr; rule_based_step() &mdash; greedy charge-first / dispatch logic
+    smart_controller.py      &larr; smart_step() &mdash; SOC-aware, cycling-cost-aware version
+
+  PvDevice/
+    pv_device.py             &larr; PVDevice class &mdash; solar panel with curtailment
+
+  StorageDevice/
+    storage_device.py        &larr; StorageDevice class &mdash; battery with SOC limits
+
+  MeterDevice/
+    meter_device.py          &larr; MeterDevice class &mdash; grid power meter
+
+  System/
+    system.py                &larr; System class &mdash; power balance (grid = PV - Load - Battery)
+
+  model/
+    ems_ddpg_best.pth        &larr; Best trained model (loaded by dashboard)
+    ems_ddpg.pth             &larr; Latest training checkpoint
+
+  templates/
+    index.html               &larr; Dashboard UI (HTML + CSS + JS, Chart.js)
+
+  dashboard.py               &larr; Flask backend &mdash; 3 modes, compare, day sim, pricing API
+  train_ddpg.py              &larr; Training v1: BC + DDPG (real profit reward)
+  train_ddpg_v2.py           &larr; Training v2: BC + Critic Warmup + Gentle RL
+  train_ddpg_v3.py           &larr; Training v3: Multi-Scenario + Zero-Violation
+  design.html                &larr; THIS DOCUMENT</code></pre>
+
+<h3>Technology Stack</h3>
+<table>
+    <tr><th>Component</th><th>Technology</th></tr>
+    <tr><td>AI Framework</td><td>PyTorch (Actor-Critic networks, CUDA-accelerated)</td></tr>
+    <tr><td>Web Backend</td><td>Flask (Python)</td></tr>
+    <tr><td>Frontend</td><td>Vanilla HTML/CSS/JS + Chart.js 4.4.4</td></tr>
+    <tr><td>RL Algorithm</td><td>DDPG (Deep Deterministic Policy Gradient)</td></tr>
+    <tr><td>Replay Buffer</td><td>Pre-allocated numpy arrays (500K capacity)</td></tr>
+</table>
+
+<!-- ================================================================== -->
+<!-- 3. SYSTEM PHYSICS                                                  -->
+<!-- ================================================================== -->
+<hr>
+<h2 id="physics">3. System Physics &amp; Devices</h2>
+
+<h3>Power Balance Equation</h3>
+<div class="formula-box">
+    <span style="color:#f8fafc; font-weight:700; font-size:1.1rem">grid = PV_output &minus; Load &minus; Battery</span>
+    <br><br>
+    <span style="color:#64748b">grid &gt; 0 &rarr; exporting to grid (earning money)</span><br>
+    <span style="color:#64748b">grid &lt; 0 &rarr; importing from grid (spending money)</span><br>
+    <span style="color:#64748b">battery &gt; 0 &rarr; charging (absorbing PV)</span><br>
+    <span style="color:#64748b">battery &lt; 0 &rarr; discharging (supplying load)</span>
+</div>
+
+<h3>System Parameters</h3>
+<table>
+    <tr><th>Parameter</th><th>Value</th><th>Detail</th></tr>
+    <tr><td>PV max</td><td>200 kW</td><td>Hardware limit, curtailed for export compliance</td></tr>
+    <tr><td>Battery capacity</td><td>102.4 kWh</td><td>Total capacity</td></tr>
+    <tr><td>SOC range</td><td>20% &ndash; 90%</td><td>71.7 kWh usable</td></tr>
+    <tr><td>Max charge</td><td>25 kW</td><td>Maximum charging power</td></tr>
+    <tr><td>Max discharge</td><td>25 kW</td><td>Maximum discharging power</td></tr>
+    <tr><td>SOC change per step</td><td>~6.1%</td><td>25 kW &times; 0.25h / 102.4 kWh = 6.1%</td></tr>
+    <tr><td>Timestep</td><td>900s (15 min)</td><td>0.25 hours</td></tr>
+    <tr><td>Steps per day</td><td>96</td><td>24h &times; 4 steps/hour</td></tr>
+    <tr><td>Export limit</td><td>Configurable</td><td>Default 100 kW, range 0&ndash;200 kW</td></tr>
+</table>
+
+<h3>PVDevice</h3>
+<p>Represents the solar panel array. Accepts available sun power and an EMS-controlled curtailment limit.</p>
+<pre><code>output = min(sun_kw, pv_set_kw, pv_max_kw)
+# EMS sets pv_set_kw to limit PV output for export compliance
+# pv_limit = export_limit + load + eff_charge  &rarr;  guarantees grid &le; export_limit</code></pre>
+
+<h3>StorageDevice</h3>
+<p>Represents the battery. Accepts charge/discharge command, enforces SOC limits.</p>
+<pre><code>SOC range: 20% &ndash; 90% (hardware protection)
+Charge: SOC += (power_kw * dt_hours / capacity_kwh) * 100
+SOC is clamped: max(soc_min, min(soc_max, new_soc))</code></pre>
+
+<h3>System (Power Balance)</h3>
+<pre><code>grid = PV_output - load - battery_power
+# Positive grid = export, Negative grid = import
+# System enforces: PV_output = min(sun, pv_limit, pv_max)</code></pre>
+
+<!-- ================================================================== -->
+<!-- 4. STATE SPACE                                                     -->
+<!-- ================================================================== -->
+<hr>
+<h2 id="state">4. State Space (13 inputs)</h2>
+
+<p>The AI observes a <strong>13-element normalized state vector</strong> at each 15-minute timestep.
+   This was expanded from 8 elements in earlier versions to include economic parameters,
+   enabling the model to generalize across different price regimes and battery configurations.</p>
+
+<table>
+    <tr><th>#</th><th>Feature</th><th>Formula</th><th>Range</th><th>Purpose</th></tr>
+    <tr><td>0</td><td>Solar power</td><td><code>sun_kw / 200</code></td><td>[0, 1]</td><td>Current PV generation</td></tr>
+    <tr><td>1</td><td>Load power</td><td><code>load_kw / 200</code></td><td>[0, 0.5]</td><td>Current building consumption</td></tr>
+    <tr><td>2</td><td>SOC</td><td><code>(soc - 20) / 70</code></td><td>[0, 1]</td><td>Battery state of charge (normalized to usable range)</td></tr>
+    <tr><td>3</td><td>Charge headroom</td><td><code>eff_charge / 50</code></td><td>[0, 1]</td><td>How much battery CAN charge (SOC + rate limited)</td></tr>
+    <tr><td>4</td><td>Discharge headroom</td><td><code>eff_discharge / 50</code></td><td>[0, 1]</td><td>How much battery CAN discharge (SOC + rate limited)</td></tr>
+    <tr><td>5</td><td>Time (sin)</td><td><code>sin(2&pi; &times; hour/24)</code></td><td>[-1, 1]</td><td>Cyclical time encoding</td></tr>
+    <tr><td>6</td><td>Time (cos)</td><td><code>cos(2&pi; &times; hour/24)</code></td><td>[-1, 1]</td><td>Cyclical time encoding</td></tr>
+    <tr><td>7</td><td>Export limit</td><td><code>export_limit / 200</code></td><td>[0, 1]</td><td>Grid export constraint</td></tr>
+    <tr><td>8</td><td>Max charge rate</td><td><code>max_charge_kw / 50</code></td><td>[0, 1]</td><td>Battery hardware charge limit</td></tr>
+    <tr><td>9</td><td>Max discharge rate</td><td><code>max_discharge_kw / 50</code></td><td>[0, 1]</td><td>Battery hardware discharge limit</td></tr>
+    <tr><td>10</td><td>Export price</td><td><code>export_price</code></td><td>~0.48</td><td>Revenue per kWh exported</td></tr>
+    <tr><td>11</td><td>Import price</td><td><code>import_price</code></td><td>~0.64</td><td>Cost per kWh imported</td></tr>
+    <tr><td>12</td><td>Cycling cost</td><td><code>cycling_cost &times; 5</code></td><td>~0.56</td><td>Battery degradation per kWh</td></tr>
+</table>
+
+<div class="note">
+    <strong>Design choice &mdash; Charge/Discharge headroom (features 3-4):</strong> These encode the
+    <em>effective</em> power the battery can deliver this timestep, considering both SOC limits and
+    hardware rate limits. This prevents the AI from commanding impossible actions and helps
+    it reason about end-of-range situations.
+</div>
+
+<div class="note">
+    <strong>Design choice &mdash; Cyclical time encoding (features 5-6):</strong> Using sin/cos instead
+    of raw hour avoids a discontinuity at midnight (23:45 &rarr; 00:00). The network sees smooth
+    periodic patterns for solar availability and load peaks.
+</div>
+
+<!-- ================================================================== -->
+<!-- 5. ACTION SPACE                                                    -->
+<!-- ================================================================== -->
+<hr>
+<h2 id="action">5. Action Space (1 output)</h2>
+
+<div class="formula-box">
+    <strong>Actor output:</strong> <code>tanh</code> &rarr; raw_action &isin; [-1, +1]<br><br>
+    <strong>Scaling to battery command:</strong><br>
+    &nbsp;&nbsp;raw &ge; 0: battery_kw = raw &times; 25 kW (charge)<br>
+    &nbsp;&nbsp;raw &lt; 0: battery_kw = raw &times; 25 kW (discharge)
+</div>
+
+<p>The single continuous output controls the battery. The tanh activation naturally bounds the
+   action, and the scaling maps it to the physical charge/discharge limits. PV curtailment
+   is derived automatically from the battery command (not a separate action).</p>
+
+<!-- ================================================================== -->
+<!-- 6. NEURAL NETWORK ARCHITECTURE                                     -->
+<!-- ================================================================== -->
+<hr>
+<h2 id="networks">6. Neural Network Architecture (DDPG)</h2>
+
+<div class="nn-container">
+    <div class="nn-card">
+        <h3 style="color:#38bdf8;">Actor Network (~399K params)</h3>
+        <pre><code>Input:  13 (state vector)
+  &darr;
+Linear(13, 512) + ReLU
+  &darr;
+Linear(512, 512) + ReLU
+  &darr;
+Linear(512, 256) + ReLU
+  &darr;
+Linear(256, 1) + Tanh
+  &darr;
+Output: 1 (battery command &isin; [-1, +1])</code></pre>
+        <p style="text-align:center; font-size:0.85rem; color:#64748b;">
+            Deterministic policy: state &rarr; battery action
+        </p>
+    </div>
+    <div class="nn-card">
+        <h3 style="color:#c4b5fd;">Critic Network (~399K params)</h3>
+        <pre><code>Input:  14 (state + action concatenated)
+  &darr;
+Linear(14, 512) + ReLU
+  &darr;
+Linear(512, 512) + ReLU
+  &darr;
+Linear(512, 256) + ReLU
+  &darr;
+Linear(256, 1)
+  &darr;
+Output: 1 (Q-value estimate)</code></pre>
+        <p style="text-align:center; font-size:0.85rem; color:#64748b;">
+            Q-function: (state, action) &rarr; expected future profit
+        </p>
+    </div>
+</div>
+
+<h3>DDPG Training Mechanics</h3>
+<table>
+    <tr><th>Component</th><th>Detail</th></tr>
+    <tr><td>Target networks</td><td>Soft-updated with &tau; = 0.005</td></tr>
+    <tr><td>Exploration</td><td>Gaussian noise: start 0.03, decay to 0.005 (multiplicative 0.99999/step)</td></tr>
+    <tr><td>Replay buffer</td><td>Pre-allocated numpy arrays, 500K capacity</td></tr>
+    <tr><td>Batch size</td><td>512</td></tr>
+    <tr><td>Actor LR</td><td>1e-5 (very conservative to preserve BC policy)</td></tr>
+    <tr><td>Critic LR</td><td>1e-4</td></tr>
+    <tr><td>Gamma</td><td>0.99</td></tr>
+    <tr><td>Delayed actor update</td><td>Every 5 critic steps</td></tr>
+    <tr><td>Gradient clipping</td><td>Actor: 1.0 (BC), 10.0 (RL) | Critic: 10.0</td></tr>
+</table>
+
+<!-- ================================================================== -->
+<!-- 7. REWARD FUNCTION                                                 -->
+<!-- ================================================================== -->
+<hr>
+<h2 id="reward">7. Reward Function &mdash; 5 Components</h2>
+
+<p>The reward function uses <strong>marginal reward design</strong> &mdash; every component measures
+   the battery's contribution <em>compared to doing nothing</em> (battery=0). This removes
+   PV/load variance and focuses the agent on what it can actually control.</p>
+
+<div class="formula-box">
+    <strong>reward = marginal_profit + cycling_cost + export_bonus + export_penalty + self_consumption</strong>
+</div>
+
+<table>
+    <tr><th>#</th><th>Component</th><th>Formula</th><th>Purpose</th></tr>
+    <tr>
+        <td>1</td>
+        <td><span class="reward-good">Marginal Profit</span></td>
+        <td><code>money(actual_grid) - money(baseline_grid)</code></td>
+        <td>Battery's economic contribution vs doing nothing</td>
+    </tr>
+    <tr>
+        <td>2</td>
+        <td><span class="reward-bad">Cycling Cost</span></td>
+        <td><code>-|battery_kw| &times; 0.1127 &times; 0.25</code></td>
+        <td>Battery degradation (always negative)</td>
+    </tr>
+    <tr>
+        <td>3</td>
+        <td><span class="reward-good">Export Bonus</span></td>
+        <td><code>0.5 &times; (baseline_violation - actual_violation)</code></td>
+        <td>Reward for reducing export limit violations</td>
+    </tr>
+    <tr>
+        <td>4</td>
+        <td><span class="reward-bad">Export Penalty</span></td>
+        <td><code>-5.0 &times; avoidable_violation</code></td>
+        <td>Penalty only for violations the battery could have prevented</td>
+    </tr>
+    <tr>
+        <td>5</td>
+        <td><span class="reward-good">Self-Consumption</span></td>
+        <td><code>stored_from_surplus &times; (0.48 + 0.1127) &times; 0.25</code></td>
+        <td>Break-even shaping for charging from PV surplus</td>
+    </tr>
+</table>
+
+<div class="note-green">
+    <strong>Key insight &mdash; Self-consumption shaping:</strong> Without this term, the AI sees an
+    <em>immediate negative reward</em> when charging (lost export + cycling cost). It only benefits
+    when it discharges hours later to avoid import. The self-consumption bonus bridges this
+    temporal credit gap so the AI doesn't avoid charging altogether. It's calibrated to make
+    charging break-even immediately, so the discharge benefit is pure profit.
+</div>
+
+<h3>Training Reward vs Dashboard Comparison</h3>
+<div class="note-warn">
+    <strong>Important distinction:</strong> The training reward (5-component marginal) is different from
+    the dashboard comparison metric. The dashboard uses <strong>real profit</strong>:
+    <code>export_revenue - import_cost - battery_degradation</code>.
+    The training reward has shaping terms (export bonus, self-consumption) that guide learning but
+    aren't real money. The v1 training script uses real profit as reward, while the reward.py
+    contains the shaped reward for potential future use.
+</div>
+
+<!-- ================================================================== -->
+<!-- 8. RULE-BASED ALGORITHM                                            -->
+<!-- ================================================================== -->
+<hr>
+<h2 id="rule-based">8. Rule-Based Algorithm Controller</h2>
+
+<p>The baseline algorithm follows simple deterministic rules inspired by commercial
+   SolarEdge-style controllers:</p>
+
+<pre><code>def rule_based_step(pv_kw, load_kw, soc, storage, export_limit, dt_seconds):
+    surplus = pv_kw - load_kw
+
+    if surplus > 0:
+        # CHARGE: absorb as much PV surplus as possible
+        battery = min(surplus, max_charge)
+    else:
+        # DISPATCH: discharge to cover load deficit
+        battery = -min(|surplus|, max_discharge)
+
+    # PV curtailment for export compliance
+    pv_limit = export_limit + load + eff_charge</code></pre>
+
+<h4>Algorithm Strengths:</h4>
+<ul>
+    <li>Simple and predictable</li>
+    <li>Always charges when there's surplus (good for export compliance)</li>
+    <li>Always discharges to cover deficit (reduces imports)</li>
+    <li>Zero export violations (PV curtailment handles this)</li>
+</ul>
+
+<h4>Algorithm Weaknesses (where AI can exploit):</h4>
+<ul>
+    <li><strong>Greedy charging:</strong> Always charges at max from surplus, even when battery is nearly full and cycling cost outweighs benefit</li>
+    <li><strong>No time awareness:</strong> Doesn't know evening peak is coming &mdash; may discharge too early</li>
+    <li><strong>No economic awareness:</strong> Doesn't consider price ratios or cycling cost thresholds</li>
+    <li><strong>Binary decisions:</strong> Always full charge or full discharge, never partial</li>
+</ul>
+
+<!-- ================================================================== -->
+<!-- 9. SMART CONTROLLER                                                -->
+<!-- ================================================================== -->
+<hr>
+<h2 id="smart-controller">9. Smart Controller (Improved Algorithm)</h2>
+
+<p>An intermediate controller that adds intelligence to the greedy algorithm. Used as
+   a teacher for BC training in some experiments:</p>
+
+<table>
+    <tr><th>Improvement</th><th>Rule</th><th>Benefit</th></tr>
+    <tr>
+        <td>SOC-aware high threshold</td>
+        <td>When SOC &gt; 85%, only charge excess over export limit</td>
+        <td>Avoids wasteful cycling when battery is nearly full</td>
+    </tr>
+    <tr>
+        <td>Morning SOC preservation</td>
+        <td>Before 10am with SOC &lt; 50%, discharge at 50% rate</td>
+        <td>Saves battery for evening peak demand</td>
+    </tr>
+    <tr>
+        <td>Cycling cost threshold</td>
+        <td>Only discharge if import_price - cycling_cost &gt; 0</td>
+        <td>Prevents uneconomic discharging</td>
+    </tr>
+</table>
+
+<!-- ================================================================== -->
+<!-- 10. TRAINING PIPELINE                                              -->
+<!-- ================================================================== -->
+<hr>
+<h2 id="training">10. Training Pipeline: BC + DDPG</h2>
+
+<div class="timeline">
+    <div class="timeline-item timeline-phase1">
+        <strong>Phase 1</strong><br>
+        Behavioral Cloning<br>
+        <small>2000 episodes &times; 96 steps<br>= 192K samples<br>80 epochs supervised</small>
+    </div>
+    <div class="timeline-item timeline-phase2">
+        <strong>Phase 2</strong><br>
+        Demo Buffer Fill<br>
+        <small>1000 episodes of algo<br>transitions pre-loaded<br>into replay buffer</small>
+    </div>
+    <div class="timeline-item timeline-phase3">
+        <strong>Phase 3</strong><br>
+        DDPG Fine-tuning<br>
+        <small>10,000 episodes max<br>Real profit reward<br>Early stopping</small>
+    </div>
+</div>
+
+<h3>Phase 1: Behavioral Cloning (Supervised)</h3>
+<p>The actor network is trained to mimic the rule-based algorithm via supervised learning:</p>
+<ul>
+    <li>Generate state-action pairs from the algorithm across random scenarios</li>
+    <li>Train with MSE loss: <code>loss = (actor(state) - algo_action)&sup2;</code></li>
+    <li>Cosine annealing LR schedule: 1e-3 &rarr; 0</li>
+    <li>BC loss converges to ~0.000001 (nearly perfect imitation)</li>
+    <li>After BC, the AI matches the algorithm within ~0.3 shekel/day margin</li>
+</ul>
+
+<div class="note">
+    <strong>Why BC first?</strong> Starting DDPG from random weights would take thousands of episodes
+    just to discover that "charge when sun &gt; load" is a good idea. BC gives the AI a competent
+    starting policy that already knows the basics. DDPG then improves from this baseline.
+</div>
+
+<h3>Phase 2: Demo Buffer Pre-fill</h3>
+<p>Before RL begins, 1000 episodes of algorithm transitions (with real profit rewards) are
+   loaded into the replay buffer. This ensures the critic starts with meaningful data,
+   not random exploration noise.</p>
+
+<h3>Phase 3: DDPG Fine-tuning</h3>
+<p>Real RL training with the real shekel-per-step reward:</p>
+<ul>
+    <li>Each episode: random sun_peak (20-180 kW), load_base (5-50 kW), SOC (25-75%), export_limit (30-150 kW)</li>
+    <li>Exploration noise: Gaussian, starting at 0.03, decaying to 0.005</li>
+    <li>Very conservative actor LR (1e-5) to avoid destroying the BC policy</li>
+    <li>Delayed actor updates (every 5 critic steps) for stability</li>
+    <li>Evaluation every 100 episodes: 30 random scenarios, compare AI vs algorithm</li>
+    <li>Early stopping after 2000 episodes without improvement</li>
+</ul>
+
+<h3>Training Episode Generation</h3>
+<pre><code>Each episode = 1 simulated day (96 timesteps):
+  sun_peak   = random(20, 180) kW      &larr; day type (cloudy to very sunny)
+  load_base  = random(5, 50) kW        &larr; building size
+  soc_init   = random(25, 75) %        &larr; starting battery level
+  export_lim = random(30, 150) kW      &larr; grid constraint
+
+  For each step:
+    sun  = sun_peak &times; sin(&pi; &times; (hour-6)/12)  (bell curve, 6am-6pm)
+    load = load_base + morning_peak + evening_peak + noise</code></pre>
+
+<!-- ================================================================== -->
+<!-- 11. KEY DISCOVERIES                                                -->
+<!-- ================================================================== -->
+<hr>
+<h2 id="discoveries">11. Key Discoveries &amp; Insights</h2>
+
+<div class="insight-grid">
+    <div class="insight-card">
+        <h4>1. The Margin Is Razor-Thin</h4>
+        <p>The economic benefit of storing 1 kWh (avoided import 0.64 - lost export 0.48 - cycling 0.1127)
+           is only <strong>+0.0473 shekel/kWh</strong>. This means the AI needs to be nearly perfect to beat
+           the algorithm. Even small mistakes (unnecessary cycling, missed discharge opportunities)
+           erase the margin entirely.</p>
+    </div>
+    <div class="insight-card">
+        <h4>2. BC Gets You 95% of the Way</h4>
+        <p>After behavioral cloning, the AI already matches the algorithm within 0.3 shekel/day.
+           The RL fine-tuning provides the remaining edge, but it's fragile &mdash; the AI can
+           easily <em>unlearn</em> the BC policy if RL noise is too high or the actor LR is too large.
+           Best results used actor_lr=1e-5 and very low noise.</p>
+    </div>
+    <div class="insight-card">
+        <h4>3. RL Instability is the Main Challenge</h4>
+        <p>Training logs show the AI reaches +2.7 shekel/day margin at episode 400, then
+           <em>degrades</em> for 1600 episodes, before recovering at episode 2050. This "forgetting"
+           pattern is a fundamental DDPG problem. The best model is saved early, and early
+           stopping prevents catastrophic divergence.</p>
+    </div>
+    <div class="insight-card">
+        <h4>4. The Algorithm is Hard to Beat</h4>
+        <p>The greedy algorithm is surprisingly good because the economic structure heavily rewards
+           "charge from surplus, discharge for deficit" &mdash; which is exactly what the algorithm does.
+           The AI can only win on <em>edge cases</em> where the algorithm's greediness hurts it.
+           Best achieved: +5.9 shekel/day (v2), ~63% win rate.</p>
+    </div>
+    <div class="insight-card">
+        <h4>5. Critic Warmup Helps Enormously</h4>
+        <p>Training v2 added a critic warmup phase (3000 episodes of critic-only training before
+           updating the actor). This gave the best results: +5.9 shekel/day margin with 63% win rate.
+           The insight: a well-calibrated critic provides better gradients for actor improvement.</p>
+    </div>
+    <div class="insight-card">
+        <h4>6. Export Violations are the AI's Achilles Heel</h4>
+        <p>During RL training, the AI occasionally learns to violate the export limit (20-30 violations
+           per episode). The algorithm <em>never</em> violates because PV curtailment is deterministic.
+           The AI must learn that export compliance is non-negotiable, not just "slightly penalized."</p>
+    </div>
+</div>
+
+<!-- ================================================================== -->
+<!-- 12. WHERE AI BEATS THE ALGORITHM                                   -->
+<!-- ================================================================== -->
+<hr>
+<h2 id="scenarios">12. Where AI Beats the Algorithm &mdash; Specific Scenarios</h2>
+
+<p>Based on analysis of training runs and the economic structure, here are the scenarios
+   where the AI can (and does) outperform the greedy algorithm:</p>
+
+<div class="scenario-card">
+    <h4>Scenario 1: High SOC + PV Surplus &rarr; Skip Unnecessary Charging</h4>
+    <table class="compare-table">
+        <tr><th>Condition</th><th>Algorithm Action</th><th>AI Action</th><th>Why AI Wins</th></tr>
+        <tr>
+            <td>SOC=85%, surplus=15kW, export_limit=100kW</td>
+            <td>Charge 15 kW (greedy)</td>
+            <td>Charge 0-5 kW or skip</td>
+            <td>Battery is nearly full. Algorithm wastes cycling cost (0.1127&times;15&times;0.25 = 0.42 shekel)
+                on a top-up that provides minimal future benefit. AI exports instead, earning
+                15&times;0.48&times;0.25 = 1.80 shekel with zero cycling cost.</td>
+        </tr>
+    </table>
+    <p><strong>Economic math:</strong> Charging costs <span class="lose">0.42&#8362; cycling</span> + <span class="lose">1.80&#8362; lost export</span>.
+       Future benefit (if discharged): <span class="win">+1.92&#8362; avoided import</span> minus <span class="lose">0.42&#8362; discharge cycling</span>.
+       Net: -0.72&#8362;. <strong>Exporting is better by 0.72&#8362;/step when SOC is already high.</strong></p>
+</div>
+
+<div class="scenario-card">
+    <h4>Scenario 2: Morning Deficit with Low SOC &rarr; Conserve Battery</h4>
+    <table class="compare-table">
+        <tr><th>Condition</th><th>Algorithm Action</th><th>AI Action</th><th>Why AI Wins</th></tr>
+        <tr>
+            <td>7am, SOC=35%, load &gt; sun by 10kW</td>
+            <td>Discharge 10 kW (full deficit)</td>
+            <td>Discharge 3-5 kW (partial)</td>
+            <td>Algorithm doesn't know the evening peak (6-10pm) is coming with 2x higher deficit.
+                AI conserves SOC for when it's most valuable. The morning import (10kW &times; 0.64 &times; 0.25 = 1.60&#8362;)
+                is cheaper than running empty during the evening peak.</td>
+        </tr>
+    </table>
+    <p><strong>Key:</strong> The AI sees time encoding (sin/cos hour) and learns the daily load pattern.
+       The algorithm is memoryless &mdash; it treats every step identically.</p>
+</div>
+
+<div class="scenario-card">
+    <h4>Scenario 3: Small Surplus Near Export Limit &rarr; Smart Partial Charge</h4>
+    <table class="compare-table">
+        <tr><th>Condition</th><th>Algorithm Action</th><th>AI Action</th><th>Why AI Wins</th></tr>
+        <tr>
+            <td>Surplus=30kW, export_limit=28kW, SOC=60%</td>
+            <td>Charge 30 kW (all surplus)</td>
+            <td>Charge 2-5 kW (just what's needed)</td>
+            <td>Only 2 kW is at risk of violation. Algorithm charges all 30 kW, wasting cycling cost
+                on 28 kW that could have been profitably exported. AI charges just enough to stay
+                compliant, exports the rest.</td>
+        </tr>
+    </table>
+    <p><strong>Savings:</strong> Avoiding 28 kW of unnecessary charging saves 28&times;0.1127&times;0.25 = <span class="win">0.79&#8362;/step</span>
+       while earning 28&times;0.48&times;0.25 = <span class="win">3.36&#8362;</span> in export revenue.</p>
+</div>
+
+<div class="scenario-card">
+    <h4>Scenario 4: Tiny Deficit with High Cycling Cost &rarr; Accept Import</h4>
+    <table class="compare-table">
+        <tr><th>Condition</th><th>Algorithm Action</th><th>AI Action</th><th>Why AI Wins</th></tr>
+        <tr>
+            <td>Deficit=2kW, SOC=40%</td>
+            <td>Discharge 2 kW</td>
+            <td>No action (accept 2kW import)</td>
+            <td>Import cost: 2&times;0.64&times;0.25 = 0.32&#8362;.
+                Discharge saves 0.32&#8362; but costs 2&times;0.1127&times;0.25 = 0.06&#8362; in cycling, AND
+                reduces available SOC for a potentially larger future deficit. For tiny deficits,
+                the net benefit (0.26&#8362;) may not justify the SOC reduction.</td>
+        </tr>
+    </table>
+</div>
+
+<div class="scenario-card">
+    <h4>Scenario 5: Pre-Sunset SOC Management &rarr; Anticipatory Charging</h4>
+    <table class="compare-table">
+        <tr><th>Condition</th><th>Algorithm Action</th><th>AI Action</th><th>Why AI Wins</th></tr>
+        <tr>
+            <td>3pm, SOC=30%, moderate sun, low load</td>
+            <td>Charge from surplus (normal)</td>
+            <td>Charge more aggressively</td>
+            <td>AI knows sunset is coming (time features) and evening peak follows.
+                It may charge slightly beyond the current surplus by accepting a small import
+                now, knowing the stored energy will be worth more during the evening peak.
+                This requires anticipating the load curve &mdash; something the algorithm cannot do.</td>
+        </tr>
+    </table>
+</div>
+
+<div class="scenario-card">
+    <h4>Scenario 6: Very Cloudy Day &rarr; Minimal Cycling</h4>
+    <table class="compare-table">
+        <tr><th>Condition</th><th>Algorithm Action</th><th>AI Action</th><th>Why AI Wins</th></tr>
+        <tr>
+            <td>sun_peak=25kW, load_base=40kW (always deficit)</td>
+            <td>Discharge all day until empty</td>
+            <td>Discharge less, accept more imports</td>
+            <td>On low-sun days, the battery will definitely run empty before evening. Algorithm
+                discharges eagerly and runs empty by afternoon. AI can spread the discharge over
+                the highest-deficit periods, or even conserve for the evening peak, reducing total
+                cycling cost while covering the most expensive import periods.</td>
+        </tr>
+    </table>
+</div>
+
+<h3>Summary: When Does AI Win?</h3>
+<table>
+    <tr><th>Category</th><th>Algorithm Behavior</th><th>AI Advantage</th><th>Estimated Edge</th></tr>
+    <tr>
+        <td>High SOC + surplus</td>
+        <td>Always charges</td>
+        <td>Skips wasteful cycling</td>
+        <td>0.5-1.5 &#8362;/day</td>
+    </tr>
+    <tr>
+        <td>Morning deficit + low SOC</td>
+        <td>Full discharge</td>
+        <td>Conserves for evening</td>
+        <td>1-3 &#8362;/day</td>
+    </tr>
+    <tr>
+        <td>Surplus near export limit</td>
+        <td>Charges all surplus</td>
+        <td>Partial charge + export</td>
+        <td>0.5-2 &#8362;/day</td>
+    </tr>
+    <tr>
+        <td>Tiny deficits</td>
+        <td>Always discharges</td>
+        <td>Accepts small imports</td>
+        <td>0.1-0.5 &#8362;/day</td>
+    </tr>
+    <tr>
+        <td>Time-aware management</td>
+        <td>Memoryless</td>
+        <td>Anticipates peaks</td>
+        <td>1-3 &#8362;/day</td>
+    </tr>
+    <tr>
+        <td><strong>Total potential</strong></td>
+        <td></td>
+        <td></td>
+        <td><strong class="win">+3 to +6 &#8362;/day</strong></td>
+    </tr>
+</table>
+
+<div class="note-warn">
+    <strong>Reality check:</strong> The AI doesn't consistently exploit all of these. Training logs show
+    the best sustained margin is <strong>+2.7 to +5.9 shekel/day</strong> depending on training version.
+    The AI wins ~50-65% of random scenarios, meaning it still loses on many "easy" scenarios
+    where the algorithm's simplicity is actually optimal.
+</div>
+
+<!-- ================================================================== -->
+<!-- 13. TRAINING RESULTS                                               -->
+<!-- ================================================================== -->
+<hr>
+<h2 id="training-results">13. Training Results &amp; Performance Analysis</h2>
+
+<h3>V1 Training: BC + Direct DDPG (train_ddpg.py)</h3>
+<table>
+    <tr><th>Metric</th><th>Value</th></tr>
+    <tr><td>BC Loss (final)</td><td>0.000001</td></tr>
+    <tr><td>BC EVAL margin</td><td>-0.3 shekel/day (47% win) &mdash; nearly matches algorithm</td></tr>
+    <tr><td>Best RL margin</td><td class="win">+2.7 shekel/day</td></tr>
+    <tr><td>Best win rate</td><td>49-65% (varies by evaluation)</td></tr>
+    <tr><td>Best found at</td><td>Episode 400 (very early!)</td></tr>
+    <tr><td>Early stopping</td><td>Episode 2400 (no improvement for 2000 episodes)</td></tr>
+</table>
+
+<h4>V1 Training Curve Analysis:</h4>
+<ul>
+    <li><strong>Ep 0-350:</strong> AI rapidly improves from -34.8 margin to +2.5 margin</li>
+    <li><strong>Ep 350-400:</strong> Peak performance (+2.7 margin, model saved as best)</li>
+    <li><strong>Ep 400-1800:</strong> Performance degrades to -10 to -15 margin (RL destroys BC policy)</li>
+    <li><strong>Ep 2000-2400:</strong> Partial recovery to +1 to +1.8 margin (but never reaches ep 400 peak)</li>
+</ul>
+
+<div class="note-warn">
+    <strong>Key lesson:</strong> The best model was found at episode 400 out of 2400 total. This means
+    >80% of training time was wasted. The RL phase is highly unstable and mostly degrades the
+    policy. The best strategy is: (1) good BC, (2) very brief RL with aggressive early stopping.
+</div>
+
+<h3>V2 Training: BC + Critic Warmup + Gentle RL (train_ddpg_v2.py)</h3>
+<table>
+    <tr><th>Metric</th><th>Value</th></tr>
+    <tr><td>BC EVAL margin</td><td>+0.2 shekel/day (53% win) &mdash; better BC init</td></tr>
+    <tr><td>Critic warmup</td><td>3000 episodes, 288K transitions</td></tr>
+    <tr><td>Best RL margin</td><td class="win">+5.9 shekel/day (BEST EVER)</td></tr>
+    <tr><td>Best win rate</td><td>63%</td></tr>
+    <tr><td>Peak episode</td><td>~6600 (much later, more stable)</td></tr>
+</table>
+
+<h4>V2 Key Improvement:</h4>
+<p>Critic warmup meant the critic already understood the value landscape before the actor
+   started changing. This provided much better gradients and more stable training. The
+   AI sustained +3 to +5 margin for thousands of episodes instead of crashing after 400.</p>
+
+<h3>V3 Training: Multi-Scenario + 13-State (train_ddpg_v3.py)</h3>
+<table>
+    <tr><th>Metric</th><th>Value</th></tr>
+    <tr><td>State size</td><td>13 (added prices, charge/discharge rates)</td></tr>
+    <tr><td>BC episodes</td><td>12,000 (6x more data)</td></tr>
+    <tr><td>BC Loss (final)</td><td>0.000056 (higher due to multi-scenario variance)</td></tr>
+    <tr><td>BC EVAL margin</td><td>+2.0 shekel/day, 55% win, 0 violations</td></tr>
+    <tr><td>Violation penalty</td><td>50.0 shekel/kW (10x higher)</td></tr>
+</table>
+<p>V3 focused on generalization across different battery sizes, price ratios, and export
+   limits. The BC phase alone achieved +2.0 margin with zero violations, suggesting that
+   a well-trained BC model on diverse scenarios may be sufficient.</p>
+
+<!-- ================================================================== -->
+<!-- 14. TRAINING VERSION HISTORY                                       -->
+<!-- ================================================================== -->
+<hr>
+<h2 id="training-versions">14. Training Version History</h2>
+
+<table>
+    <tr><th>Version</th><th>Approach</th><th>Best Margin</th><th>Win Rate</th><th>Key Finding</th></tr>
+    <tr>
+        <td><span class="badge badge-primary">V1</span></td>
+        <td>BC &rarr; Direct DDPG</td>
+        <td>+2.7 &#8362;/day</td>
+        <td>~50%</td>
+        <td>RL unstable, best model found very early</td>
+    </tr>
+    <tr>
+        <td><span class="badge badge-secondary">V2</span></td>
+        <td>BC &rarr; Critic Warmup &rarr; Gentle RL</td>
+        <td class="win">+5.9 &#8362;/day</td>
+        <td class="win">63%</td>
+        <td>Critic warmup is critical for stable RL</td>
+    </tr>
+    <tr>
+        <td><span class="badge badge-tertiary">V3</span></td>
+        <td>Multi-Scenario BC (13 state)</td>
+        <td>+2.0 &#8362;/day (BC only)</td>
+        <td>55%</td>
+        <td>Generalization needs more data, zero violations</td>
+    </tr>
+</table>
+
+<!-- ================================================================== -->
+<!-- 15. COMPARE SYSTEM                                                 -->
+<!-- ================================================================== -->
+<hr>
+<h2 id="compare">15. Compare System &mdash; Dashboard</h2>
+
+<p>The dashboard's <code>/api/compare</code> endpoint runs both AI and Algorithm on identical scenarios:</p>
+
+<ul>
+    <li>Same sun/load data (pre-generated with same random seed)</li>
+    <li>Same starting SOC, export limit, prices</li>
+    <li>Multi-day simulation (1-30 days) with daily weather variation (&plusmn;20%)</li>
+    <li>Tracks: export revenue, import cost, battery degradation, violations, net profit</li>
+</ul>
+
+<pre><code>POST /api/compare
+{
+  "sun_peak": 120,     // kW peak solar
+  "load_base": 25,     // kW base load
+  "export_limit": 100, // kW max export
+  "days": 7,           // simulation days
+  "pv_max": 200,       // optional: system params
+  "batt_capacity": 102.4,
+  "soc_init": 50,
+  "max_charge": 25,
+  "max_discharge": 25
+}
+
+Response: {
+  "algorithm": { profit, export_kwh, import_kwh, battery_cost, net_profit, violations },
+  "ai":        { profit, export_kwh, import_kwh, battery_cost, net_profit, violations }
+}</code></pre>
+
+<!-- ================================================================== -->
+<!-- 16. BATTERY LIFECYCLE ECONOMICS                                    -->
+<!-- ================================================================== -->
+<hr>
+<h2 id="economics">16. Battery Lifecycle Economics</h2>
+
+<div class="formula-box">
+    <strong>Cycling Cost Calculation:</strong><br><br>
+    Battery price: 150,000 &#8362;<br>
+    Capacity: 102.4 kWh<br>
+    Lifecycle: 6,500 full charge-discharge cycles<br>
+    Total throughput: 6,500 &times; 102.4 &times; 2 = 1,331,200 kWh<br><br>
+    <strong>Cycling cost = 150,000 / 1,331,200 = 0.1127 &#8362;/kWh</strong><br><br>
+    <span style="color:#64748b;">Every kWh that flows through the battery (charge or discharge) costs 11.27 agorot in wear.</span>
+</div>
+
+<h3>Economic Decision Thresholds</h3>
+<table>
+    <tr><th>Decision</th><th>Math</th><th>Result</th></tr>
+    <tr>
+        <td>Charge from surplus?</td>
+        <td>Avoided import (0.64) - Lost export (0.48) - Cycling (0.1127 &times; 2)</td>
+        <td><span class="lose">-0.0654 &#8362;/kWh</span> (slightly negative when you count both charge + discharge cycling)</td>
+    </tr>
+    <tr>
+        <td>Charge to avoid violation?</td>
+        <td>Penalty avoidance (&gt;5.0/kW) - Cycling (0.1127)</td>
+        <td><span class="win">Always worth it</span></td>
+    </tr>
+    <tr>
+        <td>Discharge to avoid import?</td>
+        <td>Import price (0.64) - Cycling (0.1127)</td>
+        <td><span class="win">+0.5273 &#8362;/kWh</span> (always worth it)</td>
+    </tr>
+    <tr>
+        <td>Full round-trip value?</td>
+        <td>0.64 - 0.48 - (0.1127 &times; 2)</td>
+        <td><span class="lose">-0.0654 &#8362;/kWh</span></td>
+    </tr>
+</table>
+
+<div class="note-warn">
+    <strong>Critical insight:</strong> The full round-trip (charge from export + discharge to avoid import)
+    is actually <strong>slightly negative</strong> (-0.065 shekel/kWh) when you count cycling cost on both
+    charge AND discharge! The algorithm is profitable only because it avoids export violations
+    (which would require PV curtailment = lost revenue) and because the self-consumption shaping
+    in the reward function makes the AI treat charging as break-even. The real money is in
+    <strong>avoiding import during high-load periods</strong> and <strong>export compliance</strong>.
+</div>
+
+<!-- ================================================================== -->
+<!-- 17. SUN & LOAD PROFILES                                            -->
+<!-- ================================================================== -->
+<hr>
+<h2 id="profiles">17. Sun &amp; Load Profiles</h2>
+
+<h3>Sun Profile (Bell Curve)</h3>
+<pre><code>def sun_profile(step, sun_peak):
+    hour = step * 0.25
+    if hour < 6 or hour > 18:
+        return 0.0
+    return sun_peak * sin(&pi; * (hour - 6) / 12)
+
+# Peak at noon (12:00), zero before 6am and after 6pm
+# sun_peak randomized 20-180 kW per training episode</code></pre>
+
+<h3>Load Profile (Double Gaussian)</h3>
+<pre><code>def load_profile(step, load_base):
+    hour = step * 0.25
+    morning = 0.3 * load_base * exp(-((hour - 7.5) / 1.5)&sup2;)
+    evening = 0.5 * load_base * exp(-((hour - 19.0) / 2.0)&sup2;)
+    noise   = random(-0.1, 0.1) * load_base
+    return max(1.0, load_base + morning + evening + noise)
+
+# Two peaks: morning (7:30am, 30% boost) and evening (7pm, 50% boost)
+# load_base randomized 5-50 kW per training episode</code></pre>
+
+<h3>Typical Day Pattern</h3>
+<pre><code>Hour  Sun     Load    Surplus   Battery Strategy
+00:00  0 kW   25 kW   -25 kW    Discharge (if SOC available)
+06:00  0 kW   25 kW   -25 kW    Discharge
+07:30  80 kW  33 kW   +47 kW    CHARGE (absorb surplus)
+12:00  120 kW 25 kW   +95 kW    CHARGE + export excess
+15:00  80 kW  25 kW   +55 kW    CHARGE (last solar hours)
+18:00  0 kW   25 kW   -25 kW    Discharge
+19:00  0 kW   38 kW   -38 kW    DISCHARGE (evening peak!)
+22:00  0 kW   25 kW   -25 kW    Discharge (if SOC remains)
+24:00  0 kW   25 kW   -25 kW    Import (battery likely empty)</code></pre>
+
+<!-- ================================================================== -->
+<!-- 18. PV CURTAILMENT                                                 -->
+<!-- ================================================================== -->
+<hr>
+<h2 id="pv-curtailment">18. PV Curtailment for Export Compliance</h2>
+
+<div class="formula-box">
+    <strong>grid = PV_output - load - battery</strong><br>
+    <strong>Constraint: grid &le; export_limit</strong><br><br>
+    <strong>PV_limit = export_limit + load + eff_charge</strong><br><br>
+    <span style="color:#64748b;">Since PV_output &le; PV_limit, and grid = PV_output - load - battery:</span><br>
+    <span style="color:#64748b;">grid &le; PV_limit - load - battery = export_limit + load + eff_charge - load - eff_charge = export_limit</span>
+</div>
+
+<p>This mathematical guarantee ensures zero export violations regardless of the battery command.
+   The PV curtailment is <em>derived from</em> the battery action, not a separate decision.</p>
+
+<!-- ================================================================== -->
+<!-- 19. DASHBOARD & API                                                -->
+<!-- ================================================================== -->
+<hr>
+<h2 id="api">19. Dashboard &amp; API Reference</h2>
+
+<table>
+    <tr><th>Endpoint</th><th>Method</th><th>Description</th></tr>
+    <tr><td><code>/</code></td><td>GET</td><td>Dashboard UI (Chart.js visualization)</td></tr>
+    <tr><td><code>/api/step</code></td><td>POST</td><td>Advance one 15-min timestep (manual/ai/algorithm)</td></tr>
+    <tr><td><code>/api/set_mode</code></td><td>POST</td><td>Switch control mode (manual/ai/algorithm)</td></tr>
+    <tr><td><code>/api/set_export_limit</code></td><td>POST</td><td>Change export limit (kW)</td></tr>
+    <tr><td><code>/api/set_prices</code></td><td>POST</td><td>Change export/import prices, battery lifecycle</td></tr>
+    <tr><td><code>/api/day_sim</code></td><td>POST</td><td>Start 24h day simulation (96 auto-steps)</td></tr>
+    <tr><td><code>/api/stop_day_sim</code></td><td>POST</td><td>Stop day simulation</td></tr>
+    <tr><td><code>/api/compare</code></td><td>POST</td><td>Run AI vs Algorithm on identical scenario</td></tr>
+    <tr><td><code>/api/reset</code></td><td>POST</td><td>Reset system to defaults</td></tr>
+</table>
+
+<!-- ================================================================== -->
+<!-- 20. TRAINING SPEED OPTIMIZATIONS                                   -->
+<!-- ================================================================== -->
+<hr>
+<h2 id="speed">20. Training Speed Optimizations</h2>
+
+<p>Several optimizations were applied to speed up training by ~3-5x:</p>
+
+<table>
+    <tr><th>Optimization</th><th>Before</th><th>After</th><th>Speedup</th></tr>
+    <tr>
+        <td>Replay buffer</td>
+        <td><code>deque</code> of tuples, <code>random.sample</code> + <code>zip</code> + <code>np.array</code></td>
+        <td>Pre-allocated numpy arrays, <code>np.random.randint</code> indexing</td>
+        <td>~10x sampling</td>
+    </tr>
+    <tr>
+        <td>Action selection tensor</td>
+        <td>New <code>torch.FloatTensor</code> + <code>unsqueeze</code> every step</td>
+        <td>Reusable <code>_state_buffer</code> tensor</td>
+        <td>~960K fewer allocations</td>
+    </tr>
+    <tr>
+        <td>Model saving</td>
+        <td>Every episode (10,000 disk writes)</td>
+        <td>Every 50 episodes (200 disk writes)</td>
+        <td>50x fewer I/O</td>
+    </tr>
+    <tr>
+        <td>Evaluation</td>
+        <td>100 episodes every 50 training episodes</td>
+        <td>30 episodes every 100 training episodes</td>
+        <td>~85% less eval</td>
+    </tr>
+    <tr>
+        <td>BC data generation</td>
+        <td>5000 episodes (480K samples)</td>
+        <td>2000 episodes (192K samples)</td>
+        <td>60% faster</td>
+    </tr>
+    <tr>
+        <td>BC batch size</td>
+        <td>1024</td>
+        <td>2048</td>
+        <td>Better GPU utilization</td>
+    </tr>
+</table>
+
+<!-- ================================================================== -->
+<!-- FOOTER                                                             -->
+<!-- ================================================================== -->
+<hr>
+<p style="color:#475569; text-align:center; margin-top:32px; font-size:0.85rem;">
+    EMSAI Design Document &mdash; March 2026<br>
+    Battery-Only EMS with DDPG Reinforcement Learning
+</p>
+
+</body>
+</html>

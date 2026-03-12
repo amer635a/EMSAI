@@ -1,0 +1,326 @@
+======================================================================
+DDPG Training — BC + RL (Real Profit Reward)
+======================================================================
+Device: cuda
+Actor: 398,849 params | Critic: 399,361 params
+Export: 0.48 shekel/kWh | Import: 0.64 shekel/kWh
+Cycling: 0.1127 shekel/kWh
+
+──────────────────────────────────────────────────────────────────────
+Phase 1: Behavioral Cloning (5000 episodes, 80 epochs)
+──────────────────────────────────────────────────────────────────────
+Generating algorithm demonstrations...
+  Collected 480,000 state-action pairs
+Training actor via supervised learning...
+  BC Epoch  10/80 | loss 0.000067 | lr 0.000962
+  BC Epoch  20/80 | loss 0.000028 | lr 0.000854
+  BC Epoch  30/80 | loss 0.000014 | lr 0.000691
+  BC Epoch  40/80 | loss 0.000006 | lr 0.000500
+  BC Epoch  50/80 | loss 0.000003 | lr 0.000309
+  BC Epoch  60/80 | loss 0.000001 | lr 0.000146
+  BC Epoch  70/80 | loss 0.000001 | lr 0.000038
+  BC Epoch  80/80 | loss 0.000001 | lr 0.000000
+  Best BC loss: 0.000001
+  BC EVAL | AI: -75.4 | Algo: -75.2 | margin: -0.3 shekel/day | win: 47%
+
+──────────────────────────────────────────────────────────────────────
+Phase 2: DDPG Fine-tuning (10000 episodes)
+  Reward = REAL shekel profit (same as dashboard)
+──────────────────────────────────────────────────────────────────────
+Generating 2000 demo transitions...
+  Collected 192,000 transitions (algo avg: -77.5 shekel/day)
+  Buffer size: 192,000
+----------------------------------------------------------------------
+Ep    10 | profit  189.78₪ | exp   486kWh imp    36kWh | viol  0 | noise 0.0297
+Ep    20 | profit  127.67₪ | exp   483kWh imp   134kWh | viol  0 | noise 0.0294
+Ep    30 | profit  217.67₪ | exp   647kWh imp   132kWh | viol  2 | noise 0.0291
+Ep    40 | profit -135.96₪ | exp   213kWh imp   361kWh | viol  0 | noise 0.0289
+Ep    50 | profit -235.66₪ | exp   364kWh imp   622kWh | viol  0 | noise 0.0286
+  EVAL  | AI: -134.8₪ Algo: -100.0₪ | margin: -34.8₪/day | win: 0%
+Ep    60 | profit  350.87₪ | exp   849kWh imp    64kWh | viol  6 | noise 0.0283
+Ep    70 | profit  107.04₪ | exp   673kWh imp   312kWh | viol 22 | noise 0.0281
+Ep    80 | profit -411.99₪ | exp     0kWh imp   619kWh | viol  0 | noise 0.0278
+Ep    90 | profit -290.62₪ | exp   139kWh imp   533kWh | viol  0 | noise 0.0275
+Ep   100 | profit  -31.70₪ | exp   331kWh imp   266kWh | viol 20 | noise 0.0273
+  EVAL  | AI: -84.8₪ Algo: -69.5₪ | margin: -15.3₪/day | win: 1%
+Ep   110 | profit -367.41₪ | exp   239kWh imp   721kWh | viol  0 | noise 0.0270
+Ep   120 | profit -605.95₪ | exp     0kWh imp   906kWh | viol  0 | noise 0.0267
+Ep   130 | profit  163.22₪ | exp   595kWh imp   151kWh | viol 15 | noise 0.0265
+Ep   140 | profit -323.28₪ | exp    38kWh imp   491kWh | viol  0 | noise 0.0262
+Ep   150 | profit -206.90₪ | exp   497kWh imp   648kWh | viol  0 | noise 0.0260
+  EVAL  | AI: -117.6₪ Algo: -101.2₪ | margin: -16.3₪/day | win: 0%
+Ep   160 | profit -157.32₪ | exp   407kWh imp   504kWh | viol 23 | noise 0.0257
+Ep   170 | profit -462.51₪ | exp    61kWh imp   722kWh | viol  0 | noise 0.0255
+Ep   180 | profit   69.52₪ | exp   409kWh imp   156kWh | viol 21 | noise 0.0252
+Ep   190 | profit  129.85₪ | exp   786kWh imp   342kWh | viol  0 | noise 0.0250
+Ep   200 | profit -569.08₪ | exp     0kWh imp   845kWh | viol  0 | noise 0.0248
+  EVAL  | AI: -112.8₪ Algo: -98.7₪ | margin: -14.1₪/day | win: 0%
+Ep   210 | profit  -93.20₪ | exp   162kWh imp   225kWh | viol  0 | noise 0.0245
+Ep   220 | profit   24.70₪ | exp   609kWh imp   379kWh | viol 14 | noise 0.0243
+Ep   230 | profit -472.10₪ | exp    39kWh imp   723kWh | viol  0 | noise 0.0241
+Ep   240 | profit  -57.11₪ | exp   189kWh imp   198kWh | viol  0 | noise 0.0238
+Ep   250 | profit -280.38₪ | exp   227kWh imp   568kWh | viol  0 | noise 0.0236
+  EVAL  | AI: -125.6₪ Algo: -108.6₪ | margin: -17.0₪/day | win: 0%
+Ep   260 | profit  -51.53₪ | exp   224kWh imp   212kWh | viol  0 | noise 0.0234
+Ep   270 | profit -110.22₪ | exp   496kWh imp   501kWh | viol  0 | noise 0.0232
+Ep   280 | profit  -96.66₪ | exp   628kWh imp   575kWh | viol  0 | noise 0.0229
+Ep   290 | profit  -36.31₪ | exp   652kWh imp   500kWh | viol  7 | noise 0.0227
+Ep   300 | profit  397.31₪ | exp   980kWh imp    81kWh | viol 18 | noise 0.0225
+  EVAL  | AI: -101.8₪ Algo: -94.5₪ | margin: -7.3₪/day | win: 12%
+Ep   310 | profit   53.93₪ | exp   481kWh imp   236kWh | viol  8 | noise 0.0223
+Ep   320 | profit -346.57₪ | exp     0kWh imp   522kWh | viol  0 | noise 0.0221
+Ep   330 | profit  190.20₪ | exp   612kWh imp   125kWh | viol 11 | noise 0.0219
+Ep   340 | profit   21.77₪ | exp   627kWh imp   399kWh | viol 10 | noise 0.0216
+Ep   350 | profit -223.79₪ | exp   244kWh imp   519kWh | viol  0 | noise 0.0214
+  EVAL  | AI: -18.7₪ Algo: -21.1₪ | margin: +2.5₪/day | win: 50% * BEST
+Ep   360 | profit -110.12₪ | exp   402kWh imp   438kWh | viol 11 | noise 0.0212
+Ep   370 | profit  362.10₪ | exp   861kWh imp    54kWh | viol  0 | noise 0.0210
+Ep   380 | profit -261.76₪ | exp   284kWh imp   605kWh | viol  0 | noise 0.0208
+Ep   390 | profit -219.45₪ | exp   295kWh imp   529kWh | viol 23 | noise 0.0206
+Ep   400 | profit -144.63₪ | exp    52kWh imp   255kWh | viol  0 | noise 0.0204
+  EVAL  | AI: -102.9₪ Algo: -105.6₪ | margin: +2.7₪/day | win: 49% * BEST
+Ep   410 | profit  -67.53₪ | exp   683kWh imp   587kWh | viol  0 | noise 0.0202
+Ep   420 | profit  -55.04₪ | exp   704kWh imp   586kWh | viol  8 | noise 0.0200
+Ep   430 | profit  166.67₪ | exp   441kWh imp    54kWh | viol  0 | noise 0.0199
+Ep   440 | profit  -10.07₪ | exp   532kWh imp   390kWh | viol 14 | noise 0.0197
+Ep   450 | profit  -12.72₪ | exp   106kWh imp    90kWh | viol  0 | noise 0.0195
+  EVAL  | AI: -89.4₪ Algo: -90.9₪ | margin: +1.5₪/day | win: 54%
+Ep   460 | profit -144.82₪ | exp   639kWh imp   673kWh | viol  5 | noise 0.0193
+Ep   470 | profit   97.62₪ | exp   321kWh imp    83kWh | viol 11 | noise 0.0191
+Ep   480 | profit -146.96₪ | exp   303kWh imp   441kWh | viol  0 | noise 0.0189
+Ep   490 | profit -115.24₪ | exp   117kWh imp   260kWh | viol  0 | noise 0.0187
+Ep   500 | profit -581.64₪ | exp     0kWh imp   901kWh | viol  0 | noise 0.0186
+  EVAL  | AI: -47.1₪ Algo: -48.6₪ | margin: +1.5₪/day | win: 55%
+Ep   510 | profit  -39.11₪ | exp   411kWh imp   342kWh | viol 21 | noise 0.0184
+Ep   520 | profit  -71.44₪ | exp   318kWh imp   342kWh | viol  0 | noise 0.0182
+Ep   530 | profit  185.86₪ | exp   535kWh imp    87kWh | viol  0 | noise 0.0180
+Ep   540 | profit  279.81₪ | exp   862kWh imp   179kWh | viol 18 | noise 0.0179
+Ep   550 | profit  -15.46₪ | exp   726kWh imp   539kWh | viol 11 | noise 0.0177
+  EVAL  | AI: -77.7₪ Algo: -78.9₪ | margin: +1.2₪/day | win: 58%
+Ep   560 | profit  147.65₪ | exp   503kWh imp   116kWh | viol 25 | noise 0.0175
+Ep   570 | profit    8.18₪ | exp   479kWh imp   320kWh | viol 11 | noise 0.0174
+Ep   580 | profit   22.88₪ | exp   588kWh imp   381kWh | viol 20 | noise 0.0172
+Ep   590 | profit -118.56₪ | exp   500kWh imp   532kWh | viol 22 | noise 0.0170
+Ep   600 | profit -373.47₪ | exp     8kWh imp   573kWh | viol  0 | noise 0.0169
+  EVAL  | AI: -102.8₪ Algo: -99.6₪ | margin: -3.2₪/day | win: 25%
+Ep   610 | profit -250.39₪ | exp   272kWh imp   582kWh | viol  5 | noise 0.0167
+Ep   620 | profit  185.31₪ | exp   489kWh imp    46kWh | viol  0 | noise 0.0165
+Ep   630 | profit  168.78₪ | exp   542kWh imp   119kWh | viol 25 | noise 0.0164
+Ep   640 | profit -524.75₪ | exp    24kWh imp   810kWh | viol  0 | noise 0.0162
+Ep   650 | profit  472.70₪ | exp  1146kWh imp    87kWh | viol  9 | noise 0.0161
+  EVAL  | AI: -56.2₪ Algo: -52.6₪ | margin: -3.6₪/day | win: 27%
+Ep   660 | profit -248.72₪ | exp   133kWh imp   459kWh | viol  0 | noise 0.0159
+Ep   670 | profit -117.19₪ | exp   614kWh imp   611kWh | viol  0 | noise 0.0158
+Ep   680 | profit -610.57₪ | exp    10kWh imp   945kWh | viol  0 | noise 0.0156
+Ep   690 | profit  278.97₪ | exp   693kWh imp    48kWh | viol  6 | noise 0.0155
+Ep   700 | profit  293.94₪ | exp   816kWh imp   129kWh | viol 13 | noise 0.0153
+  EVAL  | AI: -41.9₪ Algo: -38.2₪ | margin: -3.7₪/day | win: 28%
+Ep   710 | profit -515.20₪ | exp     0kWh imp   772kWh | viol  0 | noise 0.0152
+Ep   720 | profit   62.09₪ | exp   350kWh imp   138kWh | viol 23 | noise 0.0150
+Ep   730 | profit  -27.83₪ | exp   188kWh imp   150kWh | viol  0 | noise 0.0149
+Ep   740 | profit -122.05₪ | exp    57kWh imp   203kWh | viol  0 | noise 0.0147
+Ep   750 | profit -498.98₪ | exp     1kWh imp   747kWh | viol  0 | noise 0.0146
+  EVAL  | AI: -54.7₪ Algo: -48.0₪ | margin: -6.7₪/day | win: 11%
+Ep   760 | profit -148.42₪ | exp   401kWh imp   498kWh | viol  0 | noise 0.0145
+Ep   770 | profit   43.34₪ | exp   307kWh imp   131kWh | viol  0 | noise 0.0143
+Ep   780 | profit  186.16₪ | exp   819kWh imp   303kWh | viol  0 | noise 0.0142
+Ep   790 | profit  276.47₪ | exp   742kWh imp   107kWh | viol 24 | noise 0.0141
+Ep   800 | profit  -57.98₪ | exp   181kWh imp   208kWh | viol  0 | noise 0.0139
+  EVAL  | AI: -86.9₪ Algo: -77.2₪ | margin: -9.7₪/day | win: 13%
+Ep   810 | profit   97.16₪ | exp   562kWh imp   253kWh | viol  0 | noise 0.0138
+Ep   820 | profit -265.00₪ | exp   329kWh imp   645kWh | viol  0 | noise 0.0137
+Ep   830 | profit   74.52₪ | exp   522kWh imp   254kWh | viol  0 | noise 0.0135
+Ep   840 | profit  170.96₪ | exp   692kWh imp   227kWh | viol 24 | noise 0.0134
+Ep   850 | profit -257.60₪ | exp   136kWh imp   485kWh | viol  0 | noise 0.0133
+  EVAL  | AI: -42.8₪ Algo: -32.0₪ | margin: -10.8₪/day | win: 6%
+Ep   860 | profit -334.48₪ | exp   102kWh imp   583kWh | viol  0 | noise 0.0131
+Ep   870 | profit  -27.80₪ | exp   202kWh imp   177kWh | viol  0 | noise 0.0130
+Ep   880 | profit -494.39₪ | exp    19kWh imp   772kWh | viol  0 | noise 0.0129
+Ep   890 | profit -256.27₪ | exp    31kWh imp   399kWh | viol  0 | noise 0.0128
+Ep   900 | profit -179.16₪ | exp   155kWh imp   370kWh | viol  0 | noise 0.0126
+  EVAL  | AI: -37.4₪ Algo: -27.9₪ | margin: -9.4₪/day | win: 6%
+Ep   910 | profit  -87.89₪ | exp   408kWh imp   426kWh | viol 24 | noise 0.0125
+Ep   920 | profit -453.45₪ | exp     0kWh imp   690kWh | viol  0 | noise 0.0124
+Ep   930 | profit  258.89₪ | exp   923kWh imp   262kWh | viol 19 | noise 0.0123
+Ep   940 | profit   31.03₪ | exp   634kWh imp   411kWh | viol  0 | noise 0.0122
+Ep   950 | profit -520.54₪ | exp     0kWh imp   795kWh | viol  0 | noise 0.0121
+  EVAL  | AI: -85.5₪ Algo: -75.7₪ | margin: -9.8₪/day | win: 7%
+Ep   960 | profit -131.22₪ | exp   493kWh imp   556kWh | viol  0 | noise 0.0119
+Ep   970 | profit   95.21₪ | exp   411kWh imp   135kWh | viol  0 | noise 0.0118
+Ep   980 | profit   95.20₪ | exp   417kWh imp   138kWh | viol  0 | noise 0.0117
+Ep   990 | profit -404.35₪ | exp    95kWh imp   682kWh | viol  0 | noise 0.0116
+Ep  1000 | profit  -50.93₪ | exp   252kWh imp   250kWh | viol  0 | noise 0.0115
+  EVAL  | AI: -70.5₪ Algo: -58.8₪ | margin: -11.7₪/day | win: 4%
+Ep  1010 | profit -276.05₪ | exp   372kWh imp   687kWh | viol  0 | noise 0.0114
+Ep  1020 | profit  -55.07₪ | exp   605kWh imp   523kWh | viol  0 | noise 0.0113
+Ep  1030 | profit  -93.51₪ | exp   319kWh imp   360kWh | viol  0 | noise 0.0112
+Ep  1040 | profit -536.64₪ | exp     9kWh imp   824kWh | viol  0 | noise 0.0111
+Ep  1050 | profit   30.22₪ | exp   331kWh imp   185kWh | viol  0 | noise 0.0109
+  EVAL  | AI: -105.0₪ Algo: -94.2₪ | margin: -10.8₪/day | win: 5%
+Ep  1060 | profit  -52.59₪ | exp   213kWh imp   224kWh | viol  0 | noise 0.0108
+Ep  1070 | profit -239.87₪ | exp   246kWh imp   540kWh | viol  0 | noise 0.0107
+Ep  1080 | profit -142.58₪ | exp   372kWh imp   483kWh | viol  0 | noise 0.0106
+Ep  1090 | profit   50.99₪ | exp   307kWh imp   129kWh | viol  0 | noise 0.0105
+Ep  1100 | profit    5.86₪ | exp   672kWh imp   476kWh | viol  8 | noise 0.0104
+  EVAL  | AI: -63.4₪ Algo: -53.4₪ | margin: -10.0₪/day | win: 6%
+Ep  1110 | profit -355.75₪ | exp   117kWh imp   618kWh | viol  0 | noise 0.0103
+Ep  1120 | profit  -49.11₪ | exp   566kWh imp   483kWh | viol 16 | noise 0.0102
+Ep  1130 | profit  -11.82₪ | exp   351kWh imp   262kWh | viol  0 | noise 0.0101
+Ep  1140 | profit  -92.40₪ | exp   431kWh imp   450kWh | viol  0 | noise 0.0100
+Ep  1150 | profit  316.87₪ | exp   824kWh imp   107kWh | viol 24 | noise 0.0099
+  EVAL  | AI: -106.0₪ Algo: -96.0₪ | margin: -10.0₪/day | win: 5%
+Ep  1160 | profit  -67.98₪ | exp   549kWh imp   500kWh | viol  0 | noise 0.0099
+Ep  1170 | profit -433.61₪ | exp     0kWh imp   656kWh | viol  0 | noise 0.0098
+Ep  1180 | profit -219.67₪ | exp   180kWh imp   462kWh | viol  0 | noise 0.0097
+Ep  1190 | profit  245.29₪ | exp   882kWh imp   261kWh | viol 21 | noise 0.0096
+Ep  1200 | profit   78.29₪ | exp   516kWh imp   238kWh | viol 33 | noise 0.0095
+  EVAL  | AI: -66.9₪ Algo: -56.2₪ | margin: -10.7₪/day | win: 6%
+Ep  1210 | profit  129.84₪ | exp   644kWh imp   257kWh | viol 24 | noise 0.0094
+Ep  1220 | profit  350.96₪ | exp   878kWh imp    89kWh | viol 18 | noise 0.0093
+Ep  1230 | profit  156.37₪ | exp   729kWh imp   278kWh | viol 12 | noise 0.0092
+Ep  1240 | profit -104.09₪ | exp   611kWh imp   604kWh | viol  0 | noise 0.0091
+Ep  1250 | profit   -4.04₪ | exp   424kWh imp   307kWh | viol  0 | noise 0.0090
+  EVAL  | AI: -105.6₪ Algo: -96.2₪ | margin: -9.4₪/day | win: 9%
+Ep  1260 | profit -478.77₪ | exp     9kWh imp   731kWh | viol  0 | noise 0.0089
+Ep  1270 | profit  257.63₪ | exp   829kWh imp   201kWh | viol  0 | noise 0.0089
+Ep  1280 | profit -184.44₪ | exp    61kWh imp   312kWh | viol  0 | noise 0.0088
+Ep  1290 | profit  -61.70₪ | exp   656kWh imp   567kWh | viol 12 | noise 0.0087
+Ep  1300 | profit  313.78₪ | exp   862kWh imp   134kWh | viol  0 | noise 0.0086
+  EVAL  | AI: -72.2₪ Algo: -63.1₪ | margin: -9.1₪/day | win: 10%
+Ep  1310 | profit  446.49₪ | exp  1098kWh imp   106kWh | viol 15 | noise 0.0085
+Ep  1320 | profit -123.67₪ | exp    93kWh imp   242kWh | viol  0 | noise 0.0084
+Ep  1330 | profit -264.16₪ | exp   134kWh imp   482kWh | viol  0 | noise 0.0084
+Ep  1340 | profit -176.17₪ | exp   282kWh imp   454kWh | viol 17 | noise 0.0083
+Ep  1350 | profit -196.15₪ | exp   378kWh imp   554kWh | viol 14 | noise 0.0082
+  EVAL  | AI: -114.4₪ Algo: -100.3₪ | margin: -14.1₪/day | win: 2%
+Ep  1360 | profit    8.73₪ | exp   845kWh imp   592kWh | viol  0 | noise 0.0081
+Ep  1370 | profit -175.02₪ | exp   311kWh imp   474kWh | viol 20 | noise 0.0081
+Ep  1380 | profit -219.09₪ | exp    97kWh imp   381kWh | viol  0 | noise 0.0080
+Ep  1390 | profit -329.20₪ | exp    61kWh imp   527kWh | viol  0 | noise 0.0079
+Ep  1400 | profit  -84.88₪ | exp   207kWh imp   259kWh | viol  0 | noise 0.0078
+  EVAL  | AI: -93.3₪ Algo: -76.2₪ | margin: -17.1₪/day | win: 0%
+Ep  1410 | profit -512.92₪ | exp    44kWh imp   802kWh | viol  0 | noise 0.0077
+Ep  1420 | profit   79.61₪ | exp   388kWh imp   135kWh | viol  0 | noise 0.0077
+Ep  1430 | profit  366.26₪ | exp   942kWh imp   102kWh | viol 14 | noise 0.0076
+Ep  1440 | profit -608.21₪ | exp     2kWh imp   921kWh | viol  0 | noise 0.0075
+Ep  1450 | profit   63.03₪ | exp   435kWh imp   200kWh | viol  0 | noise 0.0075
+  EVAL  | AI: -79.0₪ Algo: -63.4₪ | margin: -15.6₪/day | win: 0%
+Ep  1460 | profit -419.50₪ | exp   159kWh imp   734kWh | viol  0 | noise 0.0074
+Ep  1470 | profit -544.32₪ | exp    35kWh imp   842kWh | viol  0 | noise 0.0073
+Ep  1480 | profit   -7.47₪ | exp   306kWh imp   212kWh | viol  0 | noise 0.0072
+Ep  1490 | profit  343.18₪ | exp   883kWh imp    95kWh | viol 20 | noise 0.0072
+Ep  1500 | profit -152.11₪ | exp   109kWh imp   283kWh | viol  0 | noise 0.0071
+  EVAL  | AI: -98.4₪ Algo: -82.6₪ | margin: -15.8₪/day | win: 0%
+Ep  1510 | profit   -7.66₪ | exp   533kWh imp   379kWh | viol  0 | noise 0.0070
+Ep  1520 | profit  274.78₪ | exp   717kWh imp    79kWh | viol 19 | noise 0.0070
+Ep  1530 | profit  247.21₪ | exp   795kWh imp   181kWh | viol  6 | noise 0.0069
+Ep  1540 | profit -154.88₪ | exp   339kWh imp   459kWh | viol 16 | noise 0.0068
+Ep  1550 | profit   63.82₪ | exp   659kWh imp   361kWh | viol  0 | noise 0.0068
+  EVAL  | AI: -109.3₪ Algo: -94.7₪ | margin: -14.6₪/day | win: 1%
+Ep  1560 | profit  -93.85₪ | exp   230kWh imp   288kWh | viol  0 | noise 0.0067
+Ep  1570 | profit   66.58₪ | exp   405kWh imp   169kWh | viol 19 | noise 0.0066
+Ep  1580 | profit    3.47₪ | exp   463kWh imp   312kWh | viol 20 | noise 0.0066
+Ep  1590 | profit  123.62₪ | exp   592kWh imp   221kWh | viol 20 | noise 0.0065
+Ep  1600 | profit -175.10₪ | exp   426kWh imp   558kWh | viol  0 | noise 0.0065
+  EVAL  | AI: -87.4₪ Algo: -73.2₪ | margin: -14.2₪/day | win: 0%
+Ep  1610 | profit -302.52₪ | exp   332kWh imp   688kWh | viol  0 | noise 0.0064
+Ep  1620 | profit -529.86₪ | exp     0kWh imp   798kWh | viol  0 | noise 0.0063
+Ep  1630 | profit  250.82₪ | exp   766kWh imp   151kWh | viol 17 | noise 0.0063
+Ep  1640 | profit   26.75₪ | exp   697kWh imp   446kWh | viol 11 | noise 0.0062
+Ep  1650 | profit -169.37₪ | exp   544kWh imp   642kWh | viol 11 | noise 0.0062
+  EVAL  | AI: -67.2₪ Algo: -53.0₪ | margin: -14.1₪/day | win: 1%
+Ep  1660 | profit -144.52₪ | exp   154kWh imp   309kWh | viol  0 | noise 0.0061
+Ep  1670 | profit -207.71₪ | exp   442kWh imp   619kWh | viol  0 | noise 0.0060
+Ep  1680 | profit -137.14₪ | exp   497kWh imp   556kWh | viol  0 | noise 0.0060
+Ep  1690 | profit  104.03₪ | exp   368kWh imp    83kWh | viol  0 | noise 0.0059
+Ep  1700 | profit  215.73₪ | exp   846kWh imp   267kWh | viol 10 | noise 0.0059
+  EVAL  | AI: -115.5₪ Algo: -101.2₪ | margin: -14.4₪/day | win: 3%
+Ep  1710 | profit  -30.38₪ | exp   413kWh imp   324kWh | viol  0 | noise 0.0058
+Ep  1720 | profit  175.08₪ | exp   530kWh imp    89kWh | viol 12 | noise 0.0058
+Ep  1730 | profit -563.04₪ | exp     1kWh imp   841kWh | viol  0 | noise 0.0057
+Ep  1740 | profit -123.77₪ | exp   100kWh imp   237kWh | viol  0 | noise 0.0056
+Ep  1750 | profit  299.21₪ | exp   985kWh imp   236kWh | viol  0 | noise 0.0056
+  EVAL  | AI: -119.9₪ Algo: -105.8₪ | margin: -14.0₪/day | win: 1%
+Ep  1760 | profit  200.26₪ | exp   620kWh imp   125kWh | viol 11 | noise 0.0055
+Ep  1770 | profit -192.77₪ | exp   566kWh imp   692kWh | viol  0 | noise 0.0055
+Ep  1780 | profit -495.69₪ | exp    18kWh imp   753kWh | viol  0 | noise 0.0054
+Ep  1790 | profit -361.96₪ | exp    33kWh imp   558kWh | viol  0 | noise 0.0054
+Ep  1800 | profit   28.97₪ | exp   741kWh imp   479kWh | viol  3 | noise 0.0053
+  EVAL  | AI: -86.3₪ Algo: -75.0₪ | margin: -11.4₪/day | win: 1%
+Ep  1810 | profit  107.30₪ | exp   550kWh imp   215kWh | viol  0 | noise 0.0053
+Ep  1820 | profit -120.98₪ | exp   684kWh imp   674kWh | viol  0 | noise 0.0052
+Ep  1830 | profit  107.94₪ | exp   697kWh imp   322kWh | viol  4 | noise 0.0052
+Ep  1840 | profit   29.44₪ | exp   662kWh imp   416kWh | viol  5 | noise 0.0051
+Ep  1850 | profit   48.88₪ | exp   666kWh imp   390kWh | viol  0 | noise 0.0051
+  EVAL  | AI: -105.5₪ Algo: -94.8₪ | margin: -10.6₪/day | win: 8%
+Ep  1860 | profit -163.70₪ | exp   380kWh imp   503kWh | viol  9 | noise 0.0050
+Ep  1870 | profit -295.66₪ | exp   271kWh imp   632kWh | viol 14 | noise 0.0050
+Ep  1880 | profit -144.41₪ | exp   471kWh imp   549kWh | viol  2 | noise 0.0050
+Ep  1890 | profit   -1.79₪ | exp   628kWh imp   438kWh | viol  0 | noise 0.0050
+Ep  1900 | profit -147.66₪ | exp   104kWh imp   271kWh | viol  0 | noise 0.0050
+  EVAL  | AI: -75.2₪ Algo: -64.8₪ | margin: -10.4₪/day | win: 3%
+Ep  1910 | profit  240.32₪ | exp   746kWh imp   144kWh | viol  5 | noise 0.0050
+Ep  1920 | profit -102.64₪ | exp   557kWh imp   545kWh | viol  0 | noise 0.0050
+Ep  1930 | profit   53.94₪ | exp   379kWh imp   166kWh | viol  0 | noise 0.0050
+Ep  1940 | profit  225.33₪ | exp   760kWh imp   182kWh | viol  9 | noise 0.0050
+Ep  1950 | profit -270.04₪ | exp   247kWh imp   580kWh | viol  5 | noise 0.0050
+  EVAL  | AI: -65.6₪ Algo: -54.6₪ | margin: -11.1₪/day | win: 4%
+Ep  1960 | profit -189.60₪ | exp    91kWh imp   333kWh | viol  0 | noise 0.0050
+Ep  1970 | profit -438.95₪ | exp    65kWh imp   703kWh | viol  0 | noise 0.0050
+Ep  1980 | profit  363.22₪ | exp   920kWh imp    92kWh | viol  5 | noise 0.0050
+Ep  1990 | profit   92.56₪ | exp   422kWh imp   132kWh | viol 12 | noise 0.0050
+Ep  2000 | profit   63.51₪ | exp   744kWh imp   422kWh | viol  6 | noise 0.0050
+  EVAL  | AI: -86.0₪ Algo: -74.7₪ | margin: -11.3₪/day | win: 3%
+Ep  2010 | profit  198.81₪ | exp   550kWh imp    64kWh | viol  0 | noise 0.0050
+Ep  2020 | profit  172.34₪ | exp   578kWh imp   127kWh | viol  7 | noise 0.0050
+Ep  2030 | profit -115.44₪ | exp   358kWh imp   416kWh | viol  0 | noise 0.0050
+Ep  2040 | profit -436.87₪ | exp    38kWh imp   688kWh | viol  0 | noise 0.0050
+Ep  2050 | profit   30.16₪ | exp   459kWh imp   293kWh | viol  8 | noise 0.0050
+  EVAL  | AI: -74.7₪ Algo: -76.1₪ | margin: +1.4₪/day | win: 76%
+Ep  2060 | profit -550.16₪ | exp     8kWh imp   861kWh | viol  0 | noise 0.0050
+Ep  2070 | profit  190.63₪ | exp   609kWh imp   151kWh | viol  0 | noise 0.0050
+Ep  2080 | profit  -78.48₪ | exp   684kWh imp   628kWh | viol  6 | noise 0.0050
+Ep  2090 | profit -439.78₪ | exp   180kWh imp   817kWh | viol  0 | noise 0.0050
+Ep  2100 | profit -564.56₪ | exp     1kWh imp   879kWh | viol  0 | noise 0.0050
+  EVAL  | AI: -46.2₪ Algo: -47.0₪ | margin: +0.8₪/day | win: 67%
+Ep  2110 | profit  116.47₪ | exp   668kWh imp   318kWh | viol  0 | noise 0.0050
+Ep  2120 | profit  128.77₪ | exp   842kWh imp   422kWh | viol  0 | noise 0.0050
+Ep  2130 | profit  118.73₪ | exp   390kWh imp   103kWh | viol  0 | noise 0.0050
+Ep  2140 | profit  303.35₪ | exp   799kWh imp   119kWh | viol  0 | noise 0.0050
+Ep  2150 | profit    7.33₪ | exp   401kWh imp   287kWh | viol  5 | noise 0.0050
+  EVAL  | AI: -113.0₪ Algo: -111.9₪ | margin: -1.1₪/day | win: 54%
+Ep  2160 | profit -234.84₪ | exp   278kWh imp   570kWh | viol 11 | noise 0.0050
+Ep  2170 | profit  -57.48₪ | exp   285kWh imp   297kWh | viol  0 | noise 0.0050
+Ep  2180 | profit -331.46₪ | exp   151kWh imp   630kWh | viol  0 | noise 0.0050
+Ep  2190 | profit  -35.16₪ | exp   658kWh imp   541kWh | viol  1 | noise 0.0050
+Ep  2200 | profit  144.14₪ | exp   707kWh imp   302kWh | viol  0 | noise 0.0050
+  EVAL  | AI: -95.6₪ Algo: -97.2₪ | margin: +1.6₪/day | win: 68%
+Ep  2210 | profit  354.16₪ | exp  1023kWh imp   210kWh | viol  0 | noise 0.0050
+Ep  2220 | profit -588.54₪ | exp     0kWh imp   911kWh | viol  0 | noise 0.0050
+Ep  2230 | profit -130.86₪ | exp   147kWh imp   310kWh | viol  0 | noise 0.0050
+Ep  2240 | profit  111.00₪ | exp   409kWh imp   126kWh | viol  0 | noise 0.0050
+Ep  2250 | profit -159.43₪ | exp    54kWh imp   289kWh | viol  0 | noise 0.0050
+  EVAL  | AI: -96.8₪ Algo: -98.6₪ | margin: +1.8₪/day | win: 69%
+Ep  2260 | profit -204.31₪ | exp    71kWh imp   370kWh | viol  0 | noise 0.0050
+Ep  2270 | profit -116.74₪ | exp   263kWh imp   372kWh | viol 10 | noise 0.0050
+Ep  2280 | profit  142.99₪ | exp   423kWh imp    89kWh | viol  0 | noise 0.0050
+Ep  2290 | profit   93.72₪ | exp   507kWh imp   233kWh | viol  0 | noise 0.0050
+Ep  2300 | profit -507.93₪ | exp    80kWh imp   851kWh | viol  0 | noise 0.0050
+  EVAL  | AI: -97.9₪ Algo: -98.9₪ | margin: +1.0₪/day | win: 67%
+Ep  2310 | profit  127.62₪ | exp   748kWh imp   360kWh | viol  0 | noise 0.0050
+Ep  2320 | profit -233.79₪ | exp   447kWh imp   693kWh | viol  0 | noise 0.0050
+Ep  2330 | profit -148.95₪ | exp   397kWh imp   524kWh | viol  4 | noise 0.0050
+Ep  2340 | profit -105.06₪ | exp    58kWh imp   204kWh | viol  0 | noise 0.0050
+Ep  2350 | profit  139.79₪ | exp   607kWh imp   235kWh | viol  0 | noise 0.0050
+  EVAL  | AI: -73.5₪ Algo: -73.8₪ | margin: +0.4₪/day | win: 61%
+Ep  2360 | profit   29.51₪ | exp   508kWh imp   332kWh | viol  8 | noise 0.0050
+Ep  2370 | profit  -53.02₪ | exp   394kWh imp   376kWh | viol  0 | noise 0.0050
+Ep  2380 | profit  -49.47₪ | exp   300kWh imp   299kWh | viol  0 | noise 0.0050
+Ep  2390 | profit  166.07₪ | exp   762kWh imp   310kWh | viol  0 | noise 0.0050
+Ep  2400 | profit  117.66₪ | exp   330kWh imp    56kWh | viol  0 | noise 0.0050
+  EVAL  | AI: -72.9₪ Algo: -74.1₪ | margin: +1.1₪/day | win: 65%
+
+Early stopping: no improvement for 2000 episodes
+----------------------------------------------------------------------
+Done. Best margin vs algorithm: +2.7 shekel/day
+Best model: model/ems_ddpg_best.pth

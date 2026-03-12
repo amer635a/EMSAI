@@ -1,0 +1,28 @@
+version: "3"
+
+tasks:
+  dashboard:
+    desc: Run the Flask dashboard on port 5000
+    cmds:
+      - source env/bin/activate && python3 dashboard.py
+
+  design:
+    desc: Open design.html in the browser
+    cmds:
+      - xdg-open /home/amer/Desktop/Projects/EMSAI/design.html
+
+  train:
+    desc: Train AI with TD3 v4 (best approach)
+    cmds:
+      - source env/bin/activate && python3 train_ddpg_v4.py 2>&1 | tee train_output_v4.log
+
+  presentation:
+    desc: Open the manager presentation in the browser
+    cmds:
+      - xdg-open /home/amer/Desktop/Projects/EMSAI/presentation.html
+
+  all:
+    desc: Open design.html and run the dashboard
+    cmds:
+      - task: design
+      - task: dashboard

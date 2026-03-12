@@ -1,0 +1,919 @@
+<!DOCTYPE html>
+<html lang="en" dir="ltr">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>EMSAI — AI-Powered Energy Management System</title>
+    <style>
+        * { margin: 0; padding: 0; box-sizing: border-box; }
+        body {
+            font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
+            background: #0f172a;
+            color: #e2e8f0;
+            line-height: 1.7;
+        }
+
+        /* ── Hero ── */
+        .hero {
+            background: linear-gradient(135deg, #0f172a 0%, #1e3a5f 50%, #0f172a 100%);
+            padding: 80px 40px;
+            text-align: center;
+            border-bottom: 1px solid #1e293b;
+            position: relative;
+            overflow: hidden;
+        }
+        .hero::before {
+            content: '';
+            position: absolute;
+            top: -50%; left: -50%;
+            width: 200%; height: 200%;
+            background: radial-gradient(circle at 30% 50%, rgba(56, 189, 248, 0.05) 0%, transparent 50%),
+                        radial-gradient(circle at 70% 50%, rgba(16, 185, 129, 0.05) 0%, transparent 50%);
+        }
+        .hero h1 {
+            font-size: 3rem;
+            color: #f8fafc;
+            position: relative;
+            margin-bottom: 12px;
+        }
+        .hero h1 span { color: #38bdf8; }
+        .hero .subtitle {
+            font-size: 1.2rem;
+            color: #94a3b8;
+            position: relative;
+            max-width: 700px;
+            margin: 0 auto;
+        }
+        .hero .badge {
+            display: inline-block;
+            margin-top: 24px;
+            padding: 8px 20px;
+            background: rgba(16, 185, 129, 0.15);
+            border: 1px solid rgba(16, 185, 129, 0.3);
+            border-radius: 20px;
+            color: #10b981;
+            font-size: 0.85rem;
+            font-weight: 600;
+            position: relative;
+        }
+
+        /* ── Container ── */
+        .container {
+            max-width: 1100px;
+            margin: 0 auto;
+            padding: 0 32px;
+        }
+
+        /* ── Section ── */
+        section {
+            padding: 60px 0;
+            border-bottom: 1px solid #1e293b;
+        }
+        section:last-child { border-bottom: none; }
+        .section-label {
+            font-size: 0.75rem;
+            text-transform: uppercase;
+            letter-spacing: 0.12em;
+            color: #38bdf8;
+            font-weight: 700;
+            margin-bottom: 8px;
+        }
+        .section-title {
+            font-size: 1.8rem;
+            color: #f8fafc;
+            margin-bottom: 20px;
+        }
+        .section-desc {
+            color: #94a3b8;
+            font-size: 1rem;
+            max-width: 800px;
+            margin-bottom: 32px;
+        }
+
+        /* ── Cards ── */
+        .card-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(300px, 1fr));
+            gap: 20px;
+        }
+        .card {
+            background: #1e293b;
+            border: 1px solid #334155;
+            border-radius: 12px;
+            padding: 28px;
+            transition: transform 0.2s, border-color 0.2s;
+        }
+        .card:hover { transform: translateY(-2px); border-color: #475569; }
+        .card-icon {
+            font-size: 2rem;
+            margin-bottom: 12px;
+        }
+        .card h3 {
+            color: #f8fafc;
+            font-size: 1.1rem;
+            margin-bottom: 8px;
+        }
+        .card p {
+            color: #94a3b8;
+            font-size: 0.9rem;
+        }
+
+        /* ── System diagram ── */
+        .diagram {
+            background: #1e293b;
+            border: 1px solid #334155;
+            border-radius: 12px;
+            padding: 40px;
+            text-align: center;
+            margin: 20px 0;
+        }
+        .flow {
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            gap: 16px;
+            flex-wrap: wrap;
+        }
+        .flow-box {
+            background: #0f172a;
+            border: 2px solid #334155;
+            border-radius: 10px;
+            padding: 16px 24px;
+            min-width: 120px;
+            text-align: center;
+        }
+        .flow-box.pv { border-color: #eab308; }
+        .flow-box.battery { border-color: #10b981; }
+        .flow-box.load { border-color: #f97316; }
+        .flow-box.grid { border-color: #38bdf8; }
+        .flow-box.brain { border-color: #a78bfa; background: rgba(167, 139, 250, 0.08); }
+        .flow-box .label { font-size: 0.7rem; color: #64748b; text-transform: uppercase; letter-spacing: 0.05em; }
+        .flow-box .value { font-size: 1.1rem; color: #f8fafc; font-weight: 700; margin-top: 4px; }
+        .flow-arrow { color: #475569; font-size: 1.5rem; }
+
+        /* ── Comparison table ── */
+        .compare-table {
+            width: 100%;
+            border-collapse: collapse;
+            margin: 20px 0;
+        }
+        .compare-table th, .compare-table td {
+            padding: 14px 20px;
+            text-align: left;
+            border-bottom: 1px solid #1e293b;
+        }
+        .compare-table th {
+            background: #1e293b;
+            color: #94a3b8;
+            font-size: 0.8rem;
+            text-transform: uppercase;
+            letter-spacing: 0.05em;
+            font-weight: 600;
+        }
+        .compare-table td { color: #cbd5e1; font-size: 0.95rem; }
+        .compare-table tr:hover td { background: rgba(30, 41, 59, 0.5); }
+        .tag {
+            display: inline-block;
+            padding: 2px 10px;
+            border-radius: 4px;
+            font-size: 0.8rem;
+            font-weight: 600;
+        }
+        .tag-ems { background: rgba(245, 158, 11, 0.15); color: #f59e0b; }
+        .tag-ai { background: rgba(16, 185, 129, 0.15); color: #10b981; }
+        .tag-tie { background: rgba(148, 163, 184, 0.15); color: #94a3b8; }
+
+        /* ── Pro/Con cards ── */
+        .procon-grid {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 20px;
+        }
+        @media (max-width: 700px) { .procon-grid { grid-template-columns: 1fr; } }
+        .procon {
+            background: #1e293b;
+            border-radius: 12px;
+            padding: 28px;
+            border: 1px solid #334155;
+        }
+        .procon h3 {
+            font-size: 1rem;
+            margin-bottom: 16px;
+            display: flex;
+            align-items: center;
+            gap: 8px;
+        }
+        .procon ul { list-style: none; padding: 0; }
+        .procon li {
+            padding: 8px 0;
+            border-bottom: 1px solid rgba(51, 65, 85, 0.5);
+            font-size: 0.9rem;
+            color: #cbd5e1;
+        }
+        .procon li:last-child { border-bottom: none; }
+        .procon li::before { margin-right: 8px; font-weight: 700; }
+        .pro-list li::before { content: '+'; color: #10b981; }
+        .con-list li::before { content: '-'; color: #f87171; }
+
+        /* ── Scenario boxes ── */
+        .scenario {
+            background: #1e293b;
+            border: 1px solid #334155;
+            border-radius: 12px;
+            padding: 24px;
+            margin: 16px 0;
+        }
+        .scenario-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 12px;
+        }
+        .scenario h4 { color: #f8fafc; font-size: 1.05rem; }
+        .scenario .winner { font-size: 0.8rem; font-weight: 700; padding: 3px 10px; border-radius: 4px; }
+        .winner-ai { background: rgba(16,185,129,0.15); color: #10b981; }
+        .winner-ems { background: rgba(245,158,11,0.15); color: #f59e0b; }
+        .scenario p { color: #94a3b8; font-size: 0.9rem; margin: 4px 0; }
+        .scenario .params {
+            display: flex;
+            gap: 16px;
+            flex-wrap: wrap;
+            margin: 12px 0;
+        }
+        .scenario .param {
+            background: #0f172a;
+            padding: 6px 12px;
+            border-radius: 6px;
+            font-size: 0.8rem;
+            color: #64748b;
+        }
+        .scenario .param span { color: #e2e8f0; font-weight: 600; }
+        .scenario .math {
+            background: #0f172a;
+            border: 1px solid #334155;
+            border-radius: 8px;
+            padding: 14px 18px;
+            margin-top: 12px;
+            font-size: 0.85rem;
+            color: #cbd5e1;
+            line-height: 1.8;
+        }
+        .math .pos { color: #10b981; font-weight: 600; }
+        .math .neg { color: #f87171; font-weight: 600; }
+
+        /* ── Numbers row ── */
+        .numbers {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(180px, 1fr));
+            gap: 16px;
+            margin: 24px 0;
+        }
+        .num-box {
+            background: #1e293b;
+            border: 1px solid #334155;
+            border-radius: 10px;
+            padding: 20px;
+            text-align: center;
+        }
+        .num-box .big {
+            font-size: 2rem;
+            font-weight: 800;
+            color: #38bdf8;
+        }
+        .num-box .big.green { color: #10b981; }
+        .num-box .big.yellow { color: #eab308; }
+        .num-box .label {
+            font-size: 0.75rem;
+            color: #64748b;
+            text-transform: uppercase;
+            letter-spacing: 0.05em;
+            margin-top: 4px;
+        }
+
+        /* ── Timeline ── */
+        .timeline {
+            position: relative;
+            padding-left: 32px;
+        }
+        .timeline::before {
+            content: '';
+            position: absolute;
+            left: 12px; top: 0; bottom: 0;
+            width: 2px;
+            background: #334155;
+        }
+        .timeline-item {
+            position: relative;
+            margin-bottom: 28px;
+        }
+        .timeline-item::before {
+            content: '';
+            position: absolute;
+            left: -26px; top: 6px;
+            width: 10px; height: 10px;
+            border-radius: 50%;
+            background: #38bdf8;
+            border: 2px solid #0f172a;
+        }
+        .timeline-item h4 { color: #f8fafc; font-size: 0.95rem; margin-bottom: 4px; }
+        .timeline-item p { color: #94a3b8; font-size: 0.85rem; }
+        .timeline-item .result { color: #10b981; font-weight: 600; font-size: 0.85rem; }
+
+        /* ── Conclusion ── */
+        .conclusion {
+            background: linear-gradient(135deg, rgba(16, 185, 129, 0.08) 0%, rgba(56, 189, 248, 0.08) 100%);
+            border: 1px solid rgba(16, 185, 129, 0.2);
+            border-radius: 12px;
+            padding: 40px;
+            text-align: center;
+        }
+        .conclusion h2 { color: #f8fafc; font-size: 1.5rem; margin-bottom: 16px; }
+        .conclusion p { color: #94a3b8; max-width: 700px; margin: 0 auto 12px; }
+
+        /* ── Footer ── */
+        footer {
+            padding: 40px;
+            text-align: center;
+            color: #475569;
+            font-size: 0.8rem;
+        }
+    </style>
+</head>
+<body>
+
+<!-- ════════════════════════════════════════════ HERO ════════════════════════════════════════════ -->
+<div class="hero">
+    <h1>EMS<span>AI</span></h1>
+    <p class="subtitle">
+        An AI-powered Energy Management System that learns to optimize battery storage decisions
+        for maximum economic value — compared side-by-side with a traditional rule-based algorithm.
+    </p>
+    <div class="badge">Research & Development Project</div>
+</div>
+
+<div class="container">
+
+<!-- ════════════════════════════════════════════ WHAT IS THIS ════════════════════════════════════ -->
+<section>
+    <div class="section-label">Overview</div>
+    <div class="section-title">What is EMSAI?</div>
+    <div class="section-desc">
+        EMSAI is a simulation platform that controls a solar + battery + grid system.
+        It answers one question: <strong>can a neural network make better battery decisions than a traditional algorithm?</strong>
+    </div>
+
+    <div class="diagram">
+        <div class="flow">
+            <div class="flow-box pv">
+                <div class="label">Solar PV</div>
+                <div class="value">200 kW</div>
+            </div>
+            <div class="flow-arrow">&rarr;</div>
+            <div class="flow-box brain">
+                <div class="label">Controller</div>
+                <div class="value">EMS / AI</div>
+            </div>
+            <div class="flow-arrow">&rarr;</div>
+            <div class="flow-box battery">
+                <div class="label">Battery</div>
+                <div class="value">102.4 kWh</div>
+            </div>
+        </div>
+        <div style="margin-top: 16px; color: #64748b; font-size: 0.8rem;">
+            The controller decides: charge, discharge, or idle &mdash; every 15 minutes
+        </div>
+        <div class="flow" style="margin-top: 16px;">
+            <div class="flow-box load">
+                <div class="label">House Load</div>
+                <div class="value">~25 kW</div>
+            </div>
+            <div class="flow-arrow">&larr;</div>
+            <div class="flow-box brain">
+                <div class="label">Decision</div>
+                <div class="value">Charge / Discharge / Idle</div>
+            </div>
+            <div class="flow-arrow">&rarr;</div>
+            <div class="flow-box grid">
+                <div class="label">Grid</div>
+                <div class="value">Export / Import</div>
+            </div>
+        </div>
+    </div>
+
+    <div class="numbers">
+        <div class="num-box">
+            <div class="big">200 kW</div>
+            <div class="label">PV Capacity</div>
+        </div>
+        <div class="num-box">
+            <div class="big green">102.4 kWh</div>
+            <div class="label">Battery Storage</div>
+        </div>
+        <div class="num-box">
+            <div class="big yellow">25 kW</div>
+            <div class="label">Max Charge/Discharge</div>
+        </div>
+        <div class="num-box">
+            <div class="big">96</div>
+            <div class="label">Steps per Day (15 min)</div>
+        </div>
+    </div>
+</section>
+
+<!-- ════════════════════════════════════════════ HOW IT WORKS ════════════════════════════════════ -->
+<section>
+    <div class="section-label">Architecture</div>
+    <div class="section-title">Two Approaches, One Goal</div>
+    <div class="section-desc">
+        Both controllers aim to maximize profit: earn from grid export, minimize import costs,
+        and respect the export limit &mdash; all while accounting for battery degradation.
+    </div>
+
+    <div class="card-grid">
+        <div class="card">
+            <div class="card-icon">&#9881;</div>
+            <h3>Rule-Based Algorithm (EMS)</h3>
+            <p>
+                A traditional, hand-coded controller inspired by commercial systems like SolarEdge.
+                Simple if/else logic: <strong>surplus PV? charge the battery. Deficit? discharge.</strong>
+                Always greedy &mdash; makes the locally optimal decision each step without considering the future.
+            </p>
+        </div>
+        <div class="card">
+            <div class="card-icon">&#129504;</div>
+            <h3>AI Controller (TD3 Neural Network)</h3>
+            <p>
+                A deep reinforcement learning agent (Twin Delayed DDPG) that <strong>learns from experience</strong>.
+                Trained on thousands of simulated days, it discovers non-obvious strategies like
+                conserving battery for evening peaks or skipping wasteful charge cycles.
+            </p>
+        </div>
+    </div>
+
+    <div style="margin-top: 32px;">
+        <h3 style="color: #94a3b8; font-size: 1rem; margin-bottom: 12px;">How the AI learns:</h3>
+        <div class="card-grid" style="grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));">
+            <div class="card" style="padding: 20px;">
+                <h3 style="font-size: 0.9rem;">1. Imitation</h3>
+                <p>First, copies a smart controller's behavior (2000 episodes of behavioral cloning)</p>
+            </div>
+            <div class="card" style="padding: 20px;">
+                <h3 style="font-size: 0.9rem;">2. Exploration</h3>
+                <p>Then explores variations, discovering what the algorithm missed</p>
+            </div>
+            <div class="card" style="padding: 20px;">
+                <h3 style="font-size: 0.9rem;">3. Optimization</h3>
+                <p>Reinforcement learning refines decisions to maximize economic reward</p>
+            </div>
+            <div class="card" style="padding: 20px;">
+                <h3 style="font-size: 0.9rem;">4. Evaluation</h3>
+                <p>Tested head-to-head against the algorithm on identical scenarios</p>
+            </div>
+        </div>
+    </div>
+</section>
+
+<!-- ════════════════════════════════════════════ ECONOMICS ════════════════════════════════════════ -->
+<section>
+    <div class="section-label">Economics</div>
+    <div class="section-title">The Numbers That Matter</div>
+    <div class="section-desc">
+        Every battery decision is an economic trade-off. The margins are razor-thin,
+        which is exactly why AI can make a difference.
+    </div>
+
+    <div class="card-grid" style="grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));">
+        <div class="card" style="text-align: center;">
+            <div style="font-size: 1.8rem; font-weight: 800; color: #10b981;">0.48</div>
+            <div style="color: #64748b; font-size: 0.8rem; margin-top: 4px;">shekel/kWh Export Price</div>
+        </div>
+        <div class="card" style="text-align: center;">
+            <div style="font-size: 1.8rem; font-weight: 800; color: #f87171;">0.64</div>
+            <div style="color: #64748b; font-size: 0.8rem; margin-top: 4px;">shekel/kWh Import Price</div>
+        </div>
+        <div class="card" style="text-align: center;">
+            <div style="font-size: 1.8rem; font-weight: 800; color: #f59e0b;">0.113</div>
+            <div style="color: #64748b; font-size: 0.8rem; margin-top: 4px;">shekel/kWh Cycling Cost</div>
+        </div>
+        <div class="card" style="text-align: center;">
+            <div style="font-size: 1.8rem; font-weight: 800; color: #94a3b8;">0.16</div>
+            <div style="color: #64748b; font-size: 0.8rem; margin-top: 4px;">shekel/kWh Spread (Import - Export)</div>
+        </div>
+    </div>
+
+    <div class="scenario" style="margin-top: 24px;">
+        <h4>Why is this hard?</h4>
+        <p style="margin-top: 8px;">
+            A full charge-discharge cycle earns only <strong>0.16 &#8362;/kWh</strong> (import - export spread) but costs
+            <strong>0.226 &#8362;/kWh</strong> in battery degradation (cycling both ways).
+            That means <strong>blind round-tripping loses money</strong>.
+            The battery is only profitable when used strategically &mdash; avoiding import at peak times,
+            absorbing surplus to prevent curtailment, or staying idle when cycling isn't worth it.
+        </p>
+    </div>
+</section>
+
+<!-- ════════════════════════════════════════════ COMPARISON ════════════════════════════════════════ -->
+<section>
+    <div class="section-label">Comparison</div>
+    <div class="section-title">EMS Algorithm vs AI &mdash; Feature by Feature</div>
+
+    <table class="compare-table">
+        <thead>
+            <tr>
+                <th>Feature</th>
+                <th>EMS Algorithm</th>
+                <th>AI (TD3)</th>
+                <th>Edge</th>
+            </tr>
+        </thead>
+        <tbody>
+            <tr>
+                <td>Decision method</td>
+                <td>If/else rules</td>
+                <td>Neural network (13 inputs &rarr; 1 output)</td>
+                <td><span class="tag tag-tie">Different</span></td>
+            </tr>
+            <tr>
+                <td>Time horizon</td>
+                <td>Current step only (greedy)</td>
+                <td>Learned multi-step planning</td>
+                <td><span class="tag tag-ai">AI</span></td>
+            </tr>
+            <tr>
+                <td>Cycling cost awareness</td>
+                <td>Ignores degradation cost</td>
+                <td>Penalizes every kWh of cycling</td>
+                <td><span class="tag tag-ai">AI</span></td>
+            </tr>
+            <tr>
+                <td>SOC management</td>
+                <td>Always charges when surplus</td>
+                <td>Skips charging when battery nearly full</td>
+                <td><span class="tag tag-ai">AI</span></td>
+            </tr>
+            <tr>
+                <td>Export compliance</td>
+                <td>PV curtailment only</td>
+                <td>PV curtailment + hard battery clamping</td>
+                <td><span class="tag tag-ai">AI</span></td>
+            </tr>
+            <tr>
+                <td>Adaptability</td>
+                <td>Fixed rules, requires manual tuning</td>
+                <td>Learns from data, adapts to conditions</td>
+                <td><span class="tag tag-ai">AI</span></td>
+            </tr>
+            <tr>
+                <td>Transparency</td>
+                <td>100% explainable</td>
+                <td>Black box (needs interpretation)</td>
+                <td><span class="tag tag-ems">EMS</span></td>
+            </tr>
+            <tr>
+                <td>Reliability</td>
+                <td>Predictable, no surprises</td>
+                <td>Depends on training quality</td>
+                <td><span class="tag tag-ems">EMS</span></td>
+            </tr>
+            <tr>
+                <td>Setup effort</td>
+                <td>Write rules once</td>
+                <td>Needs training data, GPU, tuning</td>
+                <td><span class="tag tag-ems">EMS</span></td>
+            </tr>
+            <tr>
+                <td>Edge cases</td>
+                <td>Handles only coded scenarios</td>
+                <td>Generalizes to unseen scenarios</td>
+                <td><span class="tag tag-ai">AI</span></td>
+            </tr>
+        </tbody>
+    </table>
+</section>
+
+<!-- ════════════════════════════════════════════ PROS & CONS ════════════════════════════════════════ -->
+<section>
+    <div class="section-label">Analysis</div>
+    <div class="section-title">Positives &amp; Negatives</div>
+
+    <h3 style="color: #f59e0b; margin-bottom: 12px; font-size: 1.1rem;">EMS Algorithm (Rule-Based)</h3>
+    <div class="procon-grid">
+        <div class="procon">
+            <h3><span style="color: #10b981;">&#10003;</span> Positives</h3>
+            <ul class="pro-list">
+                <li>Simple to implement and debug &mdash; anyone can read the code</li>
+                <li>100% deterministic and predictable behavior</li>
+                <li>No training required, works immediately</li>
+                <li>Zero risk of catastrophic failure from bad training</li>
+                <li>Easy to certify for regulatory compliance</li>
+                <li>Low computational cost (runs on any hardware)</li>
+            </ul>
+        </div>
+        <div class="procon">
+            <h3><span style="color: #f87171;">&#10007;</span> Negatives</h3>
+            <ul class="con-list">
+                <li>Greedy: can't plan ahead (charges morning, empty by evening peak)</li>
+                <li>Ignores battery degradation cost &mdash; cycles wastefully</li>
+                <li>Always charges when surplus, even when battery is 89% full (wastes cycles)</li>
+                <li>Cannot adapt to changing electricity prices or patterns</li>
+                <li>Every new scenario needs manual rule updates</li>
+                <li>Misses non-obvious profit opportunities</li>
+            </ul>
+        </div>
+    </div>
+
+    <h3 style="color: #10b981; margin: 32px 0 12px; font-size: 1.1rem;">AI Controller (TD3)</h3>
+    <div class="procon-grid">
+        <div class="procon">
+            <h3><span style="color: #10b981;">&#10003;</span> Positives</h3>
+            <ul class="pro-list">
+                <li>Learns long-term planning: saves battery for high-value periods</li>
+                <li>Cycling-cost aware: avoids unprofitable charge/discharge cycles</li>
+                <li>Adapts to any price structure without code changes</li>
+                <li>Discovers strategies humans didn't think of</li>
+                <li>Handles edge cases (tight export limits, cloudy days) gracefully</li>
+                <li>Improves over time with more training data</li>
+            </ul>
+        </div>
+        <div class="procon">
+            <h3><span style="color: #f87171;">&#10007;</span> Negatives</h3>
+            <ul class="con-list">
+                <li>Black box: hard to explain why it made a specific decision</li>
+                <li>Requires significant training time and compute</li>
+                <li>Training instability: can degrade after initially good performance</li>
+                <li>Sensitive to reward function design (needs careful tuning)</li>
+                <li>Margins are thin &mdash; AI advantage is typically 2-8 &#8362;/day</li>
+                <li>Needs retraining if system hardware changes significantly</li>
+            </ul>
+        </div>
+    </div>
+</section>
+
+<!-- ════════════════════════════════════════════ SCENARIOS ════════════════════════════════════════ -->
+<section>
+    <div class="section-label">Examples</div>
+    <div class="section-title">Real Scenarios: When Does Each Win?</div>
+    <div class="section-desc">
+        These are actual scenarios tested in the simulation. Each shows different conditions
+        and explains why one controller outperforms the other.
+    </div>
+
+    <!-- Scenario 1: AI wins -->
+    <div class="scenario">
+        <div class="scenario-header">
+            <h4>Scenario 1: High SOC + PV Surplus</h4>
+            <span class="winner winner-ai">AI Wins</span>
+        </div>
+        <p>Battery nearly full (85%), strong sun (150 kW), light load (15 kW).</p>
+        <div class="params">
+            <div class="param">SOC: <span>85%</span></div>
+            <div class="param">Sun: <span>150 kW</span></div>
+            <div class="param">Load: <span>15 kW</span></div>
+            <div class="param">Export Limit: <span>100 kW</span></div>
+        </div>
+        <div class="math">
+            <strong>EMS Algorithm:</strong> Sees surplus, charges battery at 5 kW (only 5% headroom left).
+            Costs: <span class="neg">0.48 lost export + 0.113 cycling = 0.59 &#8362;/kWh</span><br>
+            Benefit: 0.64 avoided future import = <span class="neg">net loss of 0.05 &#8362;/kWh</span><br><br>
+            <strong>AI:</strong> Recognizes battery is nearly full. <strong>Skips charging entirely</strong>, exports the full surplus.
+            Earns <span class="pos">0.48 &#8362;/kWh with zero cycling cost</span>.<br><br>
+            <strong>Result:</strong> AI saves ~<span class="pos">0.5 &#8362; per step</span> by avoiding wasteful top-up charge.
+        </div>
+    </div>
+
+    <!-- Scenario 2: AI wins -->
+    <div class="scenario">
+        <div class="scenario-header">
+            <h4>Scenario 2: Low SOC + Morning Hours</h4>
+            <span class="winner winner-ai">AI Wins</span>
+        </div>
+        <p>Low battery (30%), early morning (8:00), high load (40 kW), minimal sun (20 kW).</p>
+        <div class="params">
+            <div class="param">SOC: <span>30%</span></div>
+            <div class="param">Hour: <span>08:00</span></div>
+            <div class="param">Load: <span>40 kW</span></div>
+            <div class="param">Sun: <span>20 kW</span></div>
+        </div>
+        <div class="math">
+            <strong>EMS Algorithm:</strong> Sees deficit of 20 kW, immediately discharges battery fully.
+            By 17:00 (evening peak), battery is empty.<br>
+            Evening import cost: <span class="neg">40 kW x 0.64 x 0.25 = 6.4 &#8362;/step</span><br><br>
+            <strong>AI:</strong> Learned that <strong>evening hours (16:00-22:00) are higher value</strong>.
+            Discharges only 50% now, saves rest for evening peak.
+            Morning: imports 10 kW more (<span class="neg">-1.6 &#8362;</span>).
+            Evening: discharges saved energy, avoids 10 kW import (<span class="pos">+1.6 &#8362;</span> with higher load).<br><br>
+            <strong>Result:</strong> AI conserves for peak hours, earning ~<span class="pos">2-4 &#8362;/day more</span>.
+        </div>
+    </div>
+
+    <!-- Scenario 3: AI wins -->
+    <div class="scenario">
+        <div class="scenario-header">
+            <h4>Scenario 3: Tight Export Limit</h4>
+            <span class="winner winner-ai">AI Wins</span>
+        </div>
+        <p>Very tight export limit (30 kW), strong sun (160 kW), light load (20 kW).</p>
+        <div class="params">
+            <div class="param">Export Limit: <span>30 kW</span></div>
+            <div class="param">Sun: <span>160 kW</span></div>
+            <div class="param">Load: <span>20 kW</span></div>
+            <div class="param">SOC: <span>50%</span></div>
+        </div>
+        <div class="math">
+            <strong>EMS Algorithm:</strong> Charges battery at 25 kW max. Remaining: 160 - 20 - 25 = 115 kW.
+            Export limit = 30 kW, so <span class="neg">85 kW must be curtailed (wasted solar energy)</span>.<br><br>
+            <strong>AI:</strong> Does the same charge, but <strong>distributes charging across more timesteps</strong>.
+            When battery fills up, AI reduces charge and accepts curtailment &mdash;
+            but its overall curtailment is lower because it charges <strong>less aggressively early on</strong>.<br><br>
+            <strong>Result:</strong> AI achieves <span class="pos">less PV curtailment</span> and <span class="pos">fewer export violations</span>.
+        </div>
+    </div>
+
+    <!-- Scenario 4: EMS wins -->
+    <div class="scenario">
+        <div class="scenario-header">
+            <h4>Scenario 4: Sunny Day, Low Load (Easy)</h4>
+            <span class="winner winner-ems">EMS Wins</span>
+        </div>
+        <p>Clear sunny day (120 kW), low load (15 kW), generous export limit (100 kW). The easy scenario.</p>
+        <div class="params">
+            <div class="param">Sun: <span>120 kW</span></div>
+            <div class="param">Load: <span>15 kW</span></div>
+            <div class="param">Export Limit: <span>100 kW</span></div>
+            <div class="param">SOC: <span>50%</span></div>
+        </div>
+        <div class="math">
+            <strong>Why EMS wins:</strong> When the scenario is simple and the battery economics are straightforward,
+            the greedy approach is <strong>already optimal</strong>. Surplus PV? Charge. Deficit? Discharge.
+            No need for complex planning.<br><br>
+            <strong>AI:</strong> May occasionally make slightly suboptimal decisions &mdash;
+            the neural network adds a tiny amount of noise compared to the deterministic optimal rule.<br><br>
+            <strong>Result:</strong> EMS matches or beats AI by <span class="neg">~0.5-1.0 &#8362;/day</span>.
+            <strong>In easy scenarios, simple rules are hard to beat.</strong>
+        </div>
+    </div>
+
+    <!-- Scenario 5: AI wins -->
+    <div class="scenario">
+        <div class="scenario-header">
+            <h4>Scenario 5: Cloudy Day</h4>
+            <span class="winner winner-ai">AI Wins</span>
+        </div>
+        <p>Overcast day (30 kW peak), moderate load (30 kW). Always in deficit.</p>
+        <div class="params">
+            <div class="param">Sun: <span>30 kW</span></div>
+            <div class="param">Load: <span>30 kW</span></div>
+            <div class="param">SOC: <span>50%</span></div>
+        </div>
+        <div class="math">
+            <strong>EMS Algorithm:</strong> Discharges whenever load > PV (most of the day).
+            Spreads battery energy evenly, runs out by 15:00.<br><br>
+            <strong>AI:</strong> <strong>Holds back discharge during low-load hours</strong>,
+            concentrates battery usage during evening peak (16:00-22:00) when the
+            avoided import value is highest (higher load = more savings).<br><br>
+            <strong>Result:</strong> AI saves ~<span class="pos">3-5 &#8362;/day</span> by being strategic about when to discharge.
+        </div>
+    </div>
+
+    <!-- Scenario 6: Close match -->
+    <div class="scenario">
+        <div class="scenario-header">
+            <h4>Scenario 6: Balanced Day</h4>
+            <span class="winner winner-ai">Close Match</span>
+        </div>
+        <p>Moderate sun (80 kW), moderate load (25 kW). Normal operating conditions.</p>
+        <div class="params">
+            <div class="param">Sun: <span>80 kW</span></div>
+            <div class="param">Load: <span>25 kW</span></div>
+            <div class="param">Export Limit: <span>100 kW</span></div>
+            <div class="param">SOC: <span>50%</span></div>
+        </div>
+        <div class="math">
+            <strong>Both perform well.</strong> The surplus is moderate (55 kW peak),
+            well within export limit. Battery can absorb most of it.<br><br>
+            AI typically edges ahead by <span class="pos">1-3 &#8362;/day</span> through subtle optimizations:
+            slightly less cycling, better SOC management at end-of-day.<br><br>
+            <strong>This is the most realistic daily scenario</strong> &mdash; and even small per-day gains
+            compound to <strong>significant annual savings</strong>.
+        </div>
+    </div>
+</section>
+
+<!-- ════════════════════════════════════════════ TRAINING JOURNEY ════════════════════════════════ -->
+<section>
+    <div class="section-label">Development</div>
+    <div class="section-title">Training Journey</div>
+    <div class="section-desc">
+        Four iterations of training, each incorporating lessons from the previous one.
+    </div>
+
+    <div class="timeline">
+        <div class="timeline-item">
+            <h4>V1 — Basic DDPG</h4>
+            <p>Simple actor-critic with greedy behavioral cloning. Learned basic charge/discharge but was unstable &mdash; performance peaked at episode 400 then degraded for 1600 episodes.</p>
+            <div class="result">Result: +2.7 &#8362;/day, unstable</div>
+        </div>
+        <div class="timeline-item">
+            <h4>V2 — Critic Warmup</h4>
+            <p>Added 100K steps of critic-only training before touching the actor. This was the key breakthrough &mdash; the actor now has a reliable value function to learn from.</p>
+            <div class="result">Result: +5.9 &#8362;/day, much more stable</div>
+        </div>
+        <div class="timeline-item">
+            <h4>V3 — Smart Behavioral Cloning</h4>
+            <p>Replaced the greedy algorithm as the teacher with a smarter controller that considers cycling costs and time-of-day. The AI now starts from a better foundation.</p>
+            <div class="result">Result: +4.8 &#8362;/day, better starting point</div>
+        </div>
+        <div class="timeline-item">
+            <h4>V4 — TD3 + All Improvements</h4>
+            <p>Twin critics (prevents overestimation), delayed actor updates, BC regularization, marginal reward function, hard export compliance. The complete package.</p>
+            <div class="result">Result: +5.7 &#8362;/day, 70% win rate, near-zero violations, 17 consecutive positive evaluations</div>
+        </div>
+    </div>
+</section>
+
+<!-- ════════════════════════════════════════════ RESULTS SUMMARY ════════════════════════════════ -->
+<section>
+    <div class="section-label">Results</div>
+    <div class="section-title">Bottom Line</div>
+
+    <div class="numbers">
+        <div class="num-box">
+            <div class="big green">+5.7 &#8362;</div>
+            <div class="label">AI Margin per Day</div>
+        </div>
+        <div class="num-box">
+            <div class="big green">70%</div>
+            <div class="label">AI Win Rate</div>
+        </div>
+        <div class="num-box">
+            <div class="big">~0</div>
+            <div class="label">Export Violations</div>
+        </div>
+        <div class="num-box">
+            <div class="big yellow">~2,080 &#8362;</div>
+            <div class="label">Estimated Annual Gain</div>
+        </div>
+    </div>
+
+    <div class="conclusion">
+        <h2>Conclusion</h2>
+        <p>
+            The AI controller consistently outperforms the traditional algorithm in complex scenarios &mdash;
+            tight export limits, cloudy days, high SOC, and morning/evening load shifts.
+        </p>
+        <p>
+            The algorithm still excels in simple, sunny-day scenarios where greedy is already optimal.
+        </p>
+        <p style="color: #e2e8f0; font-weight: 600; margin-top: 20px;">
+            A hybrid approach is recommended: use AI for complex decisions,
+            fall back to the algorithm as a safety net. This combines the AI's intelligence
+            with the algorithm's reliability.
+        </p>
+    </div>
+</section>
+
+<!-- ════════════════════════════════════════════ LIVE DEMO ════════════════════════════════════════ -->
+<section>
+    <div class="section-label">Demo</div>
+    <div class="section-title">Try It Live</div>
+    <div class="section-desc">
+        The project includes a real-time dashboard where you can:
+    </div>
+
+    <div class="card-grid" style="grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));">
+        <div class="card" style="padding: 20px;">
+            <h3 style="font-size: 0.95rem;">Manual Mode</h3>
+            <p>Control sliders directly to experiment with the system physics</p>
+        </div>
+        <div class="card" style="padding: 20px;">
+            <h3 style="font-size: 0.95rem;">AI Mode</h3>
+            <p>Watch the neural network make real-time decisions</p>
+        </div>
+        <div class="card" style="padding: 20px;">
+            <h3 style="font-size: 0.95rem;">Algorithm Mode</h3>
+            <p>See the traditional EMS controller in action</p>
+        </div>
+        <div class="card" style="padding: 20px;">
+            <h3 style="font-size: 0.95rem;">Compare</h3>
+            <p>Run both controllers on identical days and see side-by-side results</p>
+        </div>
+    </div>
+
+    <div style="margin-top: 24px; text-align: center; padding: 20px; background: #1e293b; border-radius: 12px; border: 1px solid #334155;">
+        <p style="color: #94a3b8; margin-bottom: 8px;">To start the dashboard:</p>
+        <code style="font-size: 1rem; background: #0f172a; padding: 8px 16px; border-radius: 6px;">
+            task dashboard
+        </code>
+        <p style="color: #64748b; font-size: 0.8rem; margin-top: 8px;">Opens at http://localhost:5000</p>
+    </div>
+</section>
+
+</div>
+
+<footer>
+    EMSAI &mdash; AI-Powered Energy Management System &mdash; 2026
+</footer>
+
+</body>
+</html>
